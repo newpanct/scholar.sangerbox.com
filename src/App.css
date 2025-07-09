@@ -1,0 +1,299 @@
+html{
+  font-size: 100px;
+  font-family: "e-Ukraine", -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Cantarell, Ubuntu, roboto, noto, arial, sans-serif;
+}
+.App {
+  font-size: 0.15rem;
+  min-height: 100vh;
+  width: 100%;
+  overflow-y: hidden;
+  display: flex;
+  flex-direction: column;
+}
+header{
+  height: 80px;
+  line-height: 80px;
+  color: #666 !important;
+  background-color: rgb(236, 236, 236) !important; 
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.nav-link:hover .anticon-caret-down {
+  color:  rgb(66,133,244); 
+  transform: rotate(180deg); 
+  transition: all 0.3s ease; 
+}
+.header{
+  width: 1240px;
+  margin: 0 auto;
+  display: flex;
+}
+.header a{
+  color: #666;
+}
+.header a:hover{
+  color:  rgb(66,133,244);
+}
+.header img{
+  height: 44px;
+  margin-bottom: 6px;
+}
+.header-btn{
+  color: #666 !important;
+}
+.header-btn:hover{
+  color:  rgb(66,133,244) !important;
+}
+.page-content{
+  width: 100%;
+  overflow-y: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.page-content .view{
+  color: #666;
+  width: 100%;
+  background-color: rgb(236, 236, 236);
+  overflow-y: hidden;
+}
+
+main{
+  width: 100%;
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  overflow-y: hidden;
+}
+
+main .left-img{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.2);
+  background: radial-gradient(at bottom left,rgba(66,133,244,0.2) 50%, rgb(66,133,244) 100%);
+}
+main .right-img{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  border-radius: 8px;
+  padding: 20px;
+  background: radial-gradient(at top right,rgba(66,133,244,0.2) 50%, rgb(66,133,244) 100%);
+}
+
+main .right-img img,main .left-img img{
+  border-radius: 8px;
+  box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.2);
+}
+.footer{
+  width: 1240px;
+  padding: 20px 0;
+  text-align: center;
+}
+.top-view{
+  background: linear-gradient(to top, #fff 5%, rgb(236, 236, 236) 100%);
+}
+.mg-bg{
+  background-color: rgb(236, 236, 236);
+}
+footer{
+  /* border-top: 1px solid #666; */
+  display: flex;
+  justify-content: center;
+  color: #666 !important;
+  background-color: rgb(236, 236, 236);
+}
+footer a{
+  color: #666;
+}
+.mg-active{
+  color:  rgb(66,133,244) !important;
+}
+.mg-w-100{
+  width: 100%;
+  overflow-y: hidden;
+}
+.mg-txt-content{
+  text-align: center;
+}
+.mg-container{
+  width: 1240px;
+  display: flex;
+  align-items: center;
+  overflow-y: hidden;
+  padding: 30px 0;
+}
+.mg-size{
+  font-size: 16px !important;
+}
+.mg-container>:nth-child(1){
+  padding: 0 10px;
+}
+.mg-home-center{
+  width: 1240px;
+  display: flex;
+  align-items: center;
+  overflow-y: hidden;
+}
+.mg-home-center>:nth-child(1){
+  padding: 0 10px;
+}
+.mg-swiper{
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  overflow-y: hidden;
+}
+.mg-swiper .ant-carousel{
+  width: 100%;
+}
+.mg-upload{
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+.mg-upload .ant-btn{
+  width: 100% !important;
+}
+.mg-upload .ant-upload{
+  width: 100% !important;
+}
+.mg-upload .ant-upload-wrapper{
+  width: 100% !important;
+}
+.mg-upload-list{
+  width: 100%;
+  height: 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid #d5d5d5;
+  margin-bottom: 10px;
+  border-radius: 6px;
+  padding-left: 15px;
+  transition: all 0.3s ease;
+}
+.mg-btn-der{
+  background-color: #B4B4B4;
+}
+.mg-btn{
+  padding: 0 24px;
+  height: 40px;
+  font-weight: 600;
+}
+.mg-btn-der:hover{
+  background-color: #ccc !important;
+}
+.bg1{
+  background: radial-gradient(at top left,#666 65%, rgb(66,133,244) 100%);
+}
+.bg2{
+  padding: 20px 28px;
+  border-radius: 25px;
+  background: radial-gradient(at top left,#666 65%, rgb(66,133,244) 100%);
+}
+.mg-card-shadow{
+  height: 100%;
+  text-align: center;
+  border-radius: 25px;
+  /* box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.8); */
+  box-shadow: 0 0 5px 0 rgba(0, 0, 0, 0.5);
+}
+.mg-pricing-card{
+  width: 100%;
+  padding: 10px 20px;
+  /* border: 1px solid #666; */
+  border-radius: 25px;
+  text-align: center;
+  box-shadow: 0 0 5px 0 rgba(0, 0, 0, 0.5);
+}
+.mg-pricing-card> *:nth-child(3){
+  flex: 1 !important;
+}
+.mg-pricing-card Button {
+    margin-top: auto; /* 配合flex布局将按钮推到底部 */
+}
+.mg-step{
+  padding: 8px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-bottom: 4px;
+  transition: all 0.2s;
+}
+.mg-step:hover{
+  background-color: rgba(66, 133, 244, 0.4) !important;
+}
+.mg-step-active{
+  background-color:  rgb(66,133,244) !important;
+}
+.mg-step-active:hover{
+  background-color:  rgb(66,133,244) !important;
+}
+
+.mg-home-space{
+  justify-content: space-evenly;
+  height: 100%;
+}
+.mg-home-space .ant-space-item{
+  width: 100%;
+}
+
+.feature-container{
+  padding: 0 24px;
+  margin: 0 auto;
+  overflow-y: hidden;
+}
+/* 首页轮播图 */
+:where(.css-dev-only-do-not-override-1ow7k9o).ant-carousel .slick-dots li::after{
+  background-color: #666;
+}
+:where(.css-dev-only-do-not-override-1ow7k9o).ant-carousel .slick-prev, :where(.css-dev-only-do-not-override-1ow7k9o).ant-carousel .slick-next{
+  color: #666;
+}
+:where(.css-dev-only-do-not-override-1ow7k9o).ant-carousel .slick-dots li button {
+  background-color: #666 !important;
+}
+.back-to-top-button:hover {
+  opacity: 0.8;
+  transform: scale(1.05);
+  transition: all 0.2s ease;
+}
+.mg-modal a{
+  color:  rgb(66,133,244); 
+}
+/* test */
+.marquee-container {
+  width: 100%; /* 容器宽度 */
+  overflow: hidden; /* 隐藏超出部分 */
+  background: transparent; /* 背景色 */
+  padding: 8px 0;
+}
+
+.marquee-content {
+  /* 关键：设置为行内块，宽度足够长以容纳内容 */
+  display: inline-block;
+  white-space: nowrap; /* 文字不换行 */
+  padding-left: 100%; /* 初始位置：从右侧开始 */
+  
+  /* 定义滚动动画 */
+  animation: marquee 15s linear infinite;
+}
+
+.marquee-content:hover {
+  animation-play-state: paused; /* 悬停暂停 */
+}
+
+/* 关键帧动画：从右向左滚动 */
+@keyframes marquee {
+  0% {
+    transform: translateX(0); /* 初始位置：内容右侧对齐容器右侧 */
+  }
+  100% {
+    transform: translateX(-100%); /* 最终位置：内容左侧对齐容器左侧 */
+  }
+}
