@@ -2,10 +2,10 @@ import { Typography,Flex,Row,Col,Space,Button,Image,Card } from 'antd';
 import viewImg from '../../assets/product/view.webp';
 import FeatureLayout from '../../views/FeatureLayout';
 import ViewLayout from '../../views/ViewLayout';
-import SwiperLayout from '../../views/SwiperLayout';
 import { useTranslation } from "react-i18next";
 import { useNavigate} from "react-router-dom";
 import SectionLayout from '../../components/SectionLayout';
+import PartnershipsLayout from '../../components/PartnershipsLayout';
 const { Title,Paragraph } = Typography;
 const CardLayout = () => {
     const { t } = useTranslation();
@@ -55,20 +55,7 @@ export default function IThenticate() {
                 </Col>
             </Row>
         </Flex>
-        <Flex justify='center' className='mg-w-100 mg-bg'>
-            <Row className='mg-container'>
-                <Col span={24}>
-                    <SwiperLayout/>
-                </Col>
-            </Row>
-        </Flex>
-        <Flex justify='center' className='mg-w-100'>
-            <Row className='mg-container'>
-                <Col span={24}>
-                    <ViewLayout/>
-                </Col>
-            </Row>
-        </Flex>
+        <PartnershipsLayout status="ith"/>
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { Typography, Flex, Row, Col, Space, Button,Collapse  } from 'antd';
 import { CheckCircleFilled } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import {  useNavigate } from "react-router-dom";
+import iThenticate from '../../assets/home/iThenticate.png';
 const { Title, Paragraph, Text } = Typography;
 
 const PricingCard = ({ 
@@ -58,56 +59,49 @@ export default function Pricing() {
     },
   ]
 
-
-  const imgsCards = [
-    {
-      key:1,
-      title: t('pricing.images'),
-      price: '￥49',
-      priceSubtext: t('pricing.per_scan'),
-      features: [
-        t('pricing.up_to_25_imgs'),
-      ]
-    },
-  ];
-
   const paperCards = [
     {
       key:2,
-      title: t('pricing.paper'),
+      title: t('pricing.word'),
       price: '￥24',
       priceSubtext: t('pricing.per_scan'),
       features: [
-        t('pricing.within'),
+        t('pricing.limits_word'),
       ]
     }
   ]
 
+  const imgsCards = [
+    {
+      key:1,
+      title: t('pricing.text'),
+      price: '￥24',
+      priceSubtext: t('pricing.per_scan'),
+      features: [
+        t('pricing.limits_txt'),
+      ]
+    },
+  ];
 
   return (
     <div className="page-content">
-      <Flex justify='center'  className='mg-w-100' >
-        <Row className='mg-container'>
-          <Col span={24}>
-            <Space direction='vertical' style={{width:"100%", textAlign: "center" }}>
-              <Title>{t('pricing.top')}</Title>
-              <Title level={3}>
-              {t('pricing.top_desc')}
-              </Title>
-            </Space>
-          </Col>
-        </Row>
-      </Flex>
+    <Flex justify='center'  className='mg-w-100' >
+      <Row className='mg-container'>
+        <Col span={24}>
+          <Space direction='vertical' style={{width:"100%", textAlign: "center" }}>
+            <img src={iThenticate}/>
+          </Space>
+        </Col>
+      </Row>
+    </Flex>
 
-      <Flex justify='center' className='mg-w-100' style={{ background: "#f5f5f5" }}>
+      <Flex justify='center' className='mg-w-100'>
         <Row className='mg-container'>
-          
           <Col span={24}>
             <Flex vertical>
-              <Title style={{textAlign:"center"}}>{t('pricing.purchases')}</Title>
                 <Space direction='vertical' style={{width:"100%"}}>
                   <Flex vertical>
-                    <Title level={2}>{t('personal.paper_plagiarism_check')}</Title>
+                    <Title level={2}>{t("pricing.up_txt")}</Title>
                     <Flex justify="space-evenly" gap="50px">
                       {paperCards.map((card, index) => (
                         <div key={index} style={{width:"35%"}}>
@@ -116,7 +110,7 @@ export default function Pricing() {
                       ))}
                       <div style={{fontSize:"16px",width:"30%"}}>
                         <Paragraph style={{fontSize:"16px"}}>
-                          {t('pricing.limits_paper')}
+                          {t("pricing.limits_word")}
                         </Paragraph>
                         <Paragraph>
                           <Text strong>{t('pricing.applicable_groups_title')}</Text>{t('pricing.applicable_groups_list')}
@@ -130,7 +124,7 @@ export default function Pricing() {
                 </Space>
                 <Space direction='vertical' style={{width:"100%"}}>
                   <Flex vertical>
-                    <Title level={2}>{t('personal.image_plagiarism_check')}</Title>
+                    <Title level={2}>{t("pricing.up_word")}</Title>
                     <Flex justify="space-evenly" gap="50px">
                       {imgsCards.map((card, index) => (
                         <div key={index} style={{width:"35%"}}>
@@ -139,13 +133,13 @@ export default function Pricing() {
                       ))}
                       <div style={{fontSize:"16px",width:"30%"}}>
                         <Paragraph style={{fontSize:"16px"}}>
-                          {t('pricing.limits_imgs')}
+                        {t("pricing.limits_txt")}
                         </Paragraph>
                         <Paragraph>
                           <Text strong>{t('pricing.applicable_groups_title')}</Text>{t('pricing.applicable_groups_list')}
                         </Paragraph>
                         <Paragraph>
-                          <Text strong>{t('pricing.warm_tip_title')}</Text>{t('pricing.warm_tip_content_img')}
+                          <Text strong>{t('pricing.warm_tip_title')}</Text>{t("pricing.wram_tip_txt")}
                         </Paragraph>
                       </div>
                     </Flex>
@@ -153,7 +147,6 @@ export default function Pricing() {
                 </Space>
             </Flex>
           </Col>
-
         </Row>
       </Flex>
 

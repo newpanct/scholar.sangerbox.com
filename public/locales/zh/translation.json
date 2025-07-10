@@ -1,8 +1,11 @@
 {
     "home":"首页",
+    "go_back":"返回",
     "terms":"服务条款",
     "privacy":"数据隐私",
     "and":"和",
+    "img":"图片查重",
+    "thesis":"ithenticate论文查重",
     "sangerbox":"桑格图片查重",
     "submit":"提交",
     "submit_sign":"提交并注册",
@@ -39,6 +42,8 @@
       "other":"其他",
       "history":"历史记录",
       "address":"地址",
+      "back_home":"返回首页",
+      "not_found":"抱歉，你访问的页面不存在",
       "get_started":"开始使用"
     },
     "login":{
@@ -67,23 +72,33 @@
       "cancel":"取消"
     },
     "msg":{
+      "success":"成功",
+      "error":"失败",
       "login_success":"登录成功",
       "logout_success":"退出登录成功",
       "logout_error":"退出登录失败",
       "login_error":"登录失败"
     },
     "pricing":{
+      "text":"文本",
+      "word":"文档",
+      "images":"图像",
+      "up_txt":"上传文档",
+      "up_word":"文本粘贴",
+      "up_img":"上传图片",
+      "limits_word":"限制：可上传一个不超过10000字的文档（.pdf、.docx）",
+      "limits_txt":"限制：可上传一个不超过10000字的文本",
+      "wram_tip_txt":"上传之前请先检查粘贴文本是否有误并且控制字数在10000以内。",
       "top":"灵活的定价选项以满足您的需求",
       "top_desc":"无论您是需要单批扫描，还是需要持续研究的持久订阅，我们都有满足您需求的理想计划。",
       "purchases":"一次性购买",
-      "images":"图像",
       "paper":"论文",
       "per_scan":"一次扫描",
       "one_checks":"单次检查",
       "up_to_25_imgs":"最多25张图片",
       "within":"8000字以内",
       "limits_paper":"限制：可上传一个不超过30MB且少于50页的文档（.pdf、.docx）",
-      "limits_imgs":"限制：最多25张图片（.jpg、.jpeg、.png、.bmp、.tif、.tiff）",
+      "limits_imgs":"限制：最多上传25张图片（.jpg、.jpeg、.png、.bmp、.tif、.tiff）",
       "limits":"限制：可上传一个不超过30MB且少于50页的文档（.pdf、.docx），或最多25张图片（.jpg、.jpeg、.png、.bmp、.tif、.tiff）",
       "applicable_groups_title": "适用人群：",
       "applicable_groups_list": "研究人员、学生、学术机构等；",
@@ -275,5 +290,17 @@
       "paper_result_detail": "论文结果详情",
       "temp_link_hint": "本链接为临时链接，一共还可以获取{n}次，点击链接后进入如图网页，可以下载pdf版报告至本地电脑",
       "reset": "重置"
+    },
+    "partnerships": {
+      "our":"我们的合作伙伴",
+      "our_info":"通过与出版和学术工作流程的行业领导者合作，我们正在改变研究的提交、审查和发表方式。我们共同使出版商、研究人员和机构更容易维护诚信。",
+      "Morressier":"使用 AI 驱动的图像完整性工具支持虚拟会议和研究工作流程。",
+      "TNQ":"通过自动完整性检查来增强编辑工作流程，以实现更快、无错误的发布。",
+      "Kriyadocs":"通过集成的图像分析工具简化了期刊和书籍的出版。",
+      "River":"通过 Imagetwin 可靠的图像筛选提供端到端出版解决方案。"
+    },
+    "coverage": {
+      "title":"全面覆盖",
+      "desc":"我们与来自世界一流学术出版商的 2.44 亿个订阅内容来源和 85,000 篇期刊文章进行了比较。"
     }
 }

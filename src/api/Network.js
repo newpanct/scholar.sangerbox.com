@@ -57,26 +57,12 @@ api.interceptors.response.use(
             console.log('状态码', status);
             console.log('error', error);
             if (status === 401) {
-                // setTimeout(() => {
-                //     console.warn('没有权限或权限失效，2秒后返回登录页面');
-                //     localStorage.clear();
-                //     if (typeof window !== 'undefined') {
-                //         window.location.href = '/';
-                //     }
-                // }, 2000);
                 message.error('登录过期');
                 console.warn('认证失效，即将跳转登录页');
             }
 
             if (status === 403) {
                 message.error('没有权限');
-                // console.warn('没有权限或权限失效，2秒后返回登录页面');
-                // setTimeout(() => {
-                //     localStorage.clear();
-                //     if (typeof window !== 'undefined') {
-                //         window.location.href = '/';
-                //     }
-                // }, 2000);
             }
 
             if (status >= 500) {

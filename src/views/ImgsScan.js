@@ -17,10 +17,10 @@ export default function ImgsScan() {
   const [show,setShow] = useState(false);//未登录
   // 优化文件验证逻辑
   const validateFile = (file) => {
-    const allowedExts = ["pdf", "doc", "docx"];
+    const allowedExts = ["pdf",  "docx"];
     const ext = (file.name.toLowerCase().split(".").pop() || "").trim();
     if (!allowedExts.includes(ext)) {
-      message.error(`不支持的文件格式: ${ext}，仅支持pdf、doc、docx`);
+      message.error(`不支持的文件格式: ${ext}，仅支持pdf、docx`);
       return false;
     }
     if (file.size > 10 * 1024 * 1024) { // 10MB限制
@@ -32,7 +32,7 @@ export default function ImgsScan() {
   const uploadProps = {
     name: "files",
     maxCount:1,
-    accept: ".pdf,.doc,.docx",
+    accept: ".pdf,.docx",
     showUploadList: false,
     beforeUpload: (file) => {
       setFileList([file]);
@@ -89,13 +89,14 @@ export default function ImgsScan() {
     </div>
   );
   const onFinish = (value) => {
+    console.log("img-value",value);
     if (!isLoggedIn) { // 使用全局状态判断
       // setShowLoginModal(true); 作废
       setShow(true);
       message.warning("请先登录")
       return;
     }
-    message.success("Submit success! test test");
+    message.success("Submit success!");
   };
   const onFinishFailed = () => {
     message.error("Submit failed!");
@@ -184,7 +185,7 @@ export default function ImgsScan() {
               className="ant-upload-hint"
               style={{ color: "#666", marginTop: "8px" }}
               >
-              {t('personal.file_restriction_1')}
+              {t('pricing.limits_paper')}
               <br />
               {t('personal.file_restriction_3')}
               </p>
@@ -234,7 +235,7 @@ export default function ImgsScan() {
                       fileList={imgs} // 受控文件列表
                       onChange={handleChange}
                       beforeUpload={() => false} // 禁用自动上传（仅本地展示）
-                      accept="*"
+                      accept=".jpg,.jpeg,.png,.bmp,.tif,.tiff"
                       showUploadList={false} // 禁用默认文件列表
                     >
                       <Button type="dashed" style={{ height: "40px", width: "100%" }}>
@@ -242,9 +243,11 @@ export default function ImgsScan() {
                       </Button>
                     </Upload>
                   </div>
+                  {t('pricing.limits_imgs')}
                 </div>
             </Form.Item>
           )}
+
         <Form.Item>
           <Space align="center">
             <Button type="primary" htmlType="submit" className="mg-btn">
@@ -253,7 +256,7 @@ export default function ImgsScan() {
             <Button type="primary" className="mg-btn"
             onClick={handleReset}
             >
-            {t('personal.reset')}testsetest
+            {t('personal.reset')}
             </Button>
           </Space>
         </Form.Item>

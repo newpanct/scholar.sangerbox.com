@@ -103,6 +103,26 @@ const Header = ({ currentLng, handleLanguageChange }) => {
       ],
     },
   };
+  const pricingProps = {
+    placement: "bottom",
+    arrow: { pointAtCenter: true },
+    menu: {
+      items: [
+        {
+          key: "manual",
+          align: "center",
+          label: t('thesis'),
+          onClick: () => navigate("/pricing/thesis"),
+        },
+        {
+          key: "about",
+          label: t('img'),
+          align: "center",
+          onClick: () => navigate("/pricing/img"),
+        },
+      ],
+    },
+  };
 
   const handleLogout = async (value) => {
     localStorage.removeItem("userInfo");
@@ -189,7 +209,7 @@ const Header = ({ currentLng, handleLanguageChange }) => {
               <a href="/" className="logo-link" alt="logo">
                 <img
                   src={logo}
-                  alt="Imagetwin Logo"
+                  alt="sangerbox Logo"
                   style={{ height: "44px" }}
                 />
               </a>
@@ -231,15 +251,14 @@ const Header = ({ currentLng, handleLanguageChange }) => {
                 size="large"
                 style={{ display: "flex", justifyContent: "end" }}
               >
-
-                <Link
-                  className={`${
-                    currentPath === "/pricing" ? "mg-active" : "mg-primary"
-                  }`}
-                  to="/pricing"
-                >
-                  {t("header.pricing")}
-                </Link>
+              <Dropdown {...pricingProps}>
+                <Typography.Link className="nav-link">
+                  <Space>
+                      {t("header.pricing")}
+                    <CaretDownOutlined />
+                  </Space>
+                </Typography.Link>
+              </Dropdown>
 
                 <Link
                   className={`${

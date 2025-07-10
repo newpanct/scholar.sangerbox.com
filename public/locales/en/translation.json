@@ -1,8 +1,11 @@
 {
     "home":"Home",
+    "go_back":"go back",
     "terms":"Terms of Service",
     "privacy":"Privacy Policy",
     "and":"and",
+    "img":"Image Check",
+    "thesis":"iThenticate Check",
     "sangerbox":"sangerbox image check",
     "submit":"Submit",
     "submit_sign": "Submit and Register",
@@ -39,6 +42,8 @@
         "other":"Other",
         "history":"History",
         "address":"Address",
+        "back_home":"Back Home",
+        "not_found":"Sorry, the page you visited does not exist.",
         "get_started":"Get started"
     },
     "login":{
@@ -67,16 +72,26 @@
       "cancel":"Cancel"
     },
     "msg":{
+      "success":"success",
+      "error":"error",
       "login_success": "Login successful",
       "logout_success": "Logout successful",
       "logout_error": "Logout failed",
       "login_error": "Login failed"
     },
     "pricing":{
+      "text":"Text",
+      "word":"Document",
+      "images":"Image",
+      "up_txt":"Upload Document",
+      "up_word":"Paste Text",
+      "up_img":"Upload Image",
+      "limits_word":"Limit: One document ( .pdf, .docx ) with no more than 10,000 words can be uploaded",
+      "limits_txt":"Limit: One text with no more than 10,000 words can be uploaded",
+      "wram_tip_txt":"Please check for errors in the pasted text and ensure the word count is within 10,000 before uploading.",
       "top":"Flexible Pricing Options to Fit Your Needs",
       "top_desc":"Whether you require a single batch of scans, or an enduring subscription for continuous research, we have the ideal plan for your needs.",
       "purchases":"One-Off Purchases",
-      "images":"Images",
       "paper":"Paper",
       "per_scan":"Per scan",
       "one_checks":"For one-time checks",
@@ -275,5 +290,17 @@
       "paper_result_detail": "Paper Result Details",
       "temp_link_hint": "This link is temporary and can be accessed {n} more times. Click the link to enter the webpage as shown, where you can download the PDF report to your local computer.",
       "reset": "Reset"
+    },
+    "partnerships": {
+      "our":"Our Partnerships",
+      "our_info":"By partnering with industry leaders in publishing and scholarly workflows, we are transforming how research is submitted, reviewed, and published. Together, we’re making it easier for publishers, researchers and institutions to uphold integrity. ",
+      "Morressier":"supports virtual conferences and research workflows with AI-powered image integrity tools.",
+      "TNQ":"enhances editorial workflows with automated integrity checks for faster, error-free publishing.",
+      "Kriyadocs":"simplifies journal and book publishing with integrated image analysis tools.",
+      "River":"delivers end-to-end publishing solutions with Imagetwin’s reliable image screening."
+    },
+    "coverage": {
+      "title":"Comprehensive coverage",
+      "desc":"We compare against 244 million subscription content sources and 85,000 journal articles from the world's premier academic publishers."
     }
 }

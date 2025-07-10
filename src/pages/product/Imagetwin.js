@@ -20,6 +20,7 @@ import logo2 from "../../assets/imagetwin/logo2.webp";
 import logo3 from "../../assets/imagetwin/logo3.webp";
 import logo4 from "../../assets/imagetwin/logo4.webp";
 import SectionLayout from "../../components/SectionLayout";
+import PartnershipsLayout from "../../components/PartnershipsLayout";
 import "../../css/imagetwin.css";
 const { Title, Paragraph } = Typography;
 
@@ -67,32 +68,6 @@ export default function Imagetwin() {
       text: [t("imagetwin.AI-Generated_1"), t("imagetwin.AI-Generated_2")],
     },
   ];
-  const partnerships = [
-    {
-      logo: logo1,
-      url: "https://www.morressier.com/post/morressier-partners-with-imagetwin-to-provide-ai-based-image-analysis-to-protect-research-integrity",
-      name: "Morressier",
-      desc: "使用 AI 驱动的图像完整性工具支持虚拟会议和研究工作流程",
-    },
-    {
-      logo: logo2,
-      url: "https://tnqtech.com/tnqtech-partners-with-imagetwin-to-screen-images-for-asm/",
-      name: "TNQ Tech",
-      desc: "为学术出版提供先进的图像筛查解决方案，保障研究数据真实性",
-    },
-    {
-      logo: logo3,
-      url: "https://www.kriyadocs.com/news/promoting-research-integrity-at-scale-kriyadocs-joins-forces-with-imagetwin-for-advanced-image-screening",
-      name: "Kriyadocs",
-      desc: "通过先进图像筛查技术，在大规模研究中提升数据完整性",
-    },
-    {
-      logo: logo4,
-      url: "https://rivervalley.io/",
-      name: "River Valley",
-      desc: "结合图像验证工具，优化学术出版流程与内容审核机制",
-    },
-  ]
   return (
     <div className="page-content">
       <SectionLayout
@@ -172,66 +147,7 @@ export default function Imagetwin() {
         </Row>
       </Flex>
 
-      <Flex justify="center" className="mg-w-100">
-        <Row className="mg-container">
-          <Col span={24}>
-            <div>
-              <Title
-                level={2}
-                style={{ textAlign: "center", marginBottom: 24 }}
-              >
-                我们的合作伙伴
-              </Title>
-              <Paragraph
-                style={{
-                  textAlign: "center",
-                  maxWidth: 800,
-                  margin: "0 auto",
-                  fontSize: 16,
-                  lineHeight: 1.8,
-                }}
-              >
-                {
-                  "通过与出版和学术工作流程的行业领导者合作，我们正在改变研究的提交、审查和发表方式。我们共同使出版商、研究人员和机构更容易维护诚信。"
-                }
-              </Paragraph>
-            </div>
-
-            {/* 合作伙伴卡片区域 - 响应式布局 */}
-            <Row gutter={16}>
-              {partnerships.map((partner, index) => (
-                <Col key={index} span={6} className="partner-col">
-                  <a
-                    href={partner.url}
-                    target="_blank"
-                    rel="noopener noreferrer" 
-                    className="partner-link"
-                  >
-                    <Card
-                      className="partner-card"
-                      hoverable
-                    >
-                      <div className="partner-logo-container">
-                        <img
-                          src={partner.logo}
-                          alt={`${partner.name} logo`} 
-                          className="partner-logo"
-                        />
-                      </div>
-                      <div className="partner-info">
-                        <h3 className="partner-name">{partner.name}</h3>
-                        <Paragraph className="partner-desc">
-                          {partner.desc}
-                        </Paragraph>
-                      </div>
-                    </Card>
-                  </a>
-                </Col>
-              ))}
-            </Row>
-          </Col>
-        </Row>
-      </Flex>
+      <PartnershipsLayout status="win"/>
     </div>
   );
 }

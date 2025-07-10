@@ -17,7 +17,6 @@ import Check from './pages/product/Check';
 import IThenticate from './pages/product/IThenticate';
 import Imagetwin from './pages/product/Imagetwin';
 
-import PricingPage from './pages/Pricing';
 import Personal from './pages/personal/Personal';
 import History from './pages/personal/History';
 import Scan from './pages/personal/Scan';
@@ -29,11 +28,12 @@ import Researchers from './pages/solutions/Researchers';
 // resources
 import About from './pages/resources/About';
 import Manual from './pages/resources/Manual';
-// 服务条款 隐私政策
-import Privacy from './pages/Privacy';
-import Terms from './pages/Terms';
-
+// prining
+import ImgPricing from './pages/pricing/ImgPricing';
+import ThesisPricing from './pages/pricing/ThesisPricing';
 import LoginModal from './views/Login';
+// 404
+import NotFound from './pages/NotFound';
 
 const theme = {
   token: {
@@ -124,20 +124,19 @@ const AppContent = () => {
                     <Route path="/iThenticate" element={<IThenticate />} /> 
                     <Route path="/Imagetwin" element={<Imagetwin />} /> 
                     <Route path="/check" element={<Check />} /> 
-                    {/* <Route path="/detection" element={<Detection />} />  */}
                     <Route path="/publishers" element={<Publishers />} />
                     <Route path="/researchers" element={<Researchers />} />
                     <Route path="/institutions" element={<Institutions />} />
                     <Route path="/about" element={<About />} />
                     <Route path="/manual" element={<Manual />} />
-                    <Route path="/pricing" element={<PricingPage />} />
+                    <Route path="/pricing/img" element={<ImgPricing />} />
+                    <Route path="/pricing/thesis" element={<ThesisPricing />} />
                     <Route path="/contact" element={<Contact />} />
-                    {/* <Route path="/terms" element={<Terms />} /> */}
-                    {/* <Route path="/privacy" element={<Privacy />} /> */}
                     <Route path="/personal/scan" element={<Scan />} />
                     {/* 要授权 */}
                     <Route path="/personal/history" element={<PrivateRoute onLoginRequired={setShowLoginModal}><History /></PrivateRoute>} />
                     <Route path="/personal" element={<PrivateRoute onLoginRequired={setShowLoginModal}><Personal /></PrivateRoute>} />
+                    <Route path="*" element={<NotFound />} />
                 </Routes>
             </main>
 

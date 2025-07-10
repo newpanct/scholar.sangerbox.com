@@ -1,6 +1,7 @@
 import { API_URL } from "./Network";
 import request from "./Network";
 const scanApi = {
+    // 提交
     askSubmission: async (obj) => {
         try {
             const formData = new FormData();
@@ -17,6 +18,7 @@ const scanApi = {
             throw error;
         }
     },
+    // 获取支付状态
     startTurniCheck: async (orderId) => {
         try {
             const formData = new FormData();
