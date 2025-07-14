@@ -7,7 +7,7 @@ import sangerbox from "../../assets/SangerboxLogo.png";
 const { Title, Paragraph, Text } = Typography;
 
 const PricingCard = ({ 
-  key,
+  // key,
   title, 
   price, 
   priceSubtext, 
@@ -85,7 +85,6 @@ export default function Pricing() {
     }
   ]
 
-
   return (
     <div className="page-content">
     <Flex justify='center'  className='mg-w-100' >
@@ -94,7 +93,6 @@ export default function Pricing() {
           <Space direction='vertical' style={{width:"100%", textAlign: "center",fontSize:"30px" }}>
             <Space>
               <img src={imagetwin} style={{width:"260px"}}/>
-              &
               <img src={sangerbox} style={{width:"260px"}}/>
             </Space>
           </Space>

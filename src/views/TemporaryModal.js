@@ -117,7 +117,6 @@ export default function TemporaryModal({ show, setShow }) {
                 footer={null}
                 width={900}
                 style={{ top: 20 }}
-                destroyOnClose
             >
                 <Flex vertical gap="large">
                     <Flex justify="center" style={{ fontSize: "30px" }}>

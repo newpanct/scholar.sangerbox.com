@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { Form, Upload, Input, Space, Button,Radio, message } from "antd";
+import { Form, Upload, Input, Space, Button,Radio,Card,Flex, message } from "antd";
 import { UploadOutlined, DeleteOutlined, InboxOutlined } from "@ant-design/icons";
 import { useAuth } from "../context/AuthContext";
 import LoginModal from "../views/Login";
 import { useTranslation } from 'react-i18next';
 import TemporaryModal from "./TemporaryModal";
+import imagetwin from "../assets/login.svg";
+import sangerbox from "../assets/SangerboxLogo.png";
 const { Dragger } = Upload;
 export default function ImgsScan() {
   const { t } = useTranslation();
@@ -116,10 +118,10 @@ export default function ImgsScan() {
   return (
     <>
       <LoginModal
-          visible={showLoginModal}
-          setShow={setShowLoginModal}
-          onCancel={() => setShowLoginModal(false)} // 关闭弹窗
-        />
+        visible={showLoginModal}
+        setShow={setShowLoginModal}
+        onCancel={() => setShowLoginModal(false)} // 关闭弹窗
+      />
       <Form
         form={form}
         layout="vertical"
@@ -141,7 +143,7 @@ export default function ImgsScan() {
           {/* 文档上传 */}
           {selectedType === 1 && (
           <Form.Item
-            name="upload"
+            // name="upload"
             label={t('personal.upload_document')}
             rules={[{ required: true, message: t('personal.select_file_hint') }]}
           >

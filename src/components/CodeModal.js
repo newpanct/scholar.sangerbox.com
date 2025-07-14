@@ -27,7 +27,7 @@ export default function CodeModal({ open, onCancel, codeInfo }) {
     stopPolling();
     setShow(false);
     setPayInfo({});
-    message.warning("支付超时，请重新发起支付");
+    message.warning("支付超时，请重新提交论文发起支付");
   };
 
   const askSubmission = async (obj) => {
@@ -157,7 +157,7 @@ export default function CodeModal({ open, onCancel, codeInfo }) {
             style={{ textAlign: "center" }}
             type="countdown"
             // value={Date.now() + 5 * 60 * 1000}
-            value={Date.now() + 10 * 1000}
+            value={Date.now() + 20 * 1000}
             onFinish={handleCountdownFinish}
           />
         </>

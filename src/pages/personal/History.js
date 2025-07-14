@@ -4,8 +4,7 @@ import {
   PictureOutlined,
   DeleteOutlined,
 } from "@ant-design/icons";
-import ThesisTable from "../../views/ThesisTable";
-import ImgsTable from "../../views/ImgsTable";
+import TableLayout from '../../components/TableLayout';
 import { useTranslation } from 'react-i18next';
 
 export default function History() {
@@ -17,7 +16,7 @@ export default function History() {
         children: (
           <>
             <div style={{ width: "1240px"}}>
-              <ThesisTable/>
+              <TableLayout props="txt"/>
             </div>
           </>
         ),
@@ -29,7 +28,7 @@ export default function History() {
         children: (
           <>
             <div style={{ width: "1240px"}}>
-              <ImgsTable/>
+              <TableLayout props="img"/>
             </div>
           </>
         ),

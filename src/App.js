@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from'react';
 import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate, Navigate } from'react-router-dom';
 import './App.css';
-import { message ,ConfigProvider } from 'antd';
+import { message ,ConfigProvider,App } from 'antd';
 import zhCN from 'antd/locale/zh_CN'; // antd 中文语言包
 import enGB from 'antd/locale/en_GB'; // antd 英文语言包
 import { useTranslation } from'react-i18next';
@@ -99,7 +99,9 @@ const AppContent = () => {
     };
 
     return (
-        <ConfigProvider theme={theme} locale={antdLocale}>
+        <ConfigProvider
+        // theme={theme} 
+        locale={antdLocale}>
         <LoginModal
             visible={showLoginModal}
             setShow={setShowLoginModal}
@@ -149,7 +151,7 @@ const AppContent = () => {
 };
 
 // 根组件保持不变
-function App() {
+function AppDom() {
     return (
         <Router>
             <AuthProvider>
@@ -159,4 +161,4 @@ function App() {
     );
 }
 
-export default App;
+export default AppDom;

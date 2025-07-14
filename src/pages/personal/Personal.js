@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { useTranslation } from 'react-i18next';
 import {
   Button,
-  ConfigProvider,
   Space,
   Typography,
   Flex,
@@ -17,6 +16,8 @@ import {
   Switch,
   Input,
   Form,
+  Table,
+  Tag,
 } from "antd";
 import {
   LockOutlined,
@@ -24,9 +25,9 @@ import {
   TagOutlined,
   SearchOutlined,
 } from "@ant-design/icons";
+import logo from "../../assets/icon.png";
 const { Title, Text } = Typography;
 
-// 功能卡片组件
 const FunctionCard = ({ icon: Icon, title, desc, onClick }) => (
   <Card
     hoverable
@@ -39,7 +40,6 @@ const FunctionCard = ({ icon: Icon, title, desc, onClick }) => (
     <Icon
       style={{
         fontSize: "42px",
-        color: "rgb(255,107,0)",
         marginBottom: "10px",
       }}
     />
@@ -47,16 +47,91 @@ const FunctionCard = ({ icon: Icon, title, desc, onClick }) => (
   </Card>
 );
 
-// 主组件
 export default function Personal() {
   const { t } = useTranslation();
-  const [editVisible, setEditVisible] = useState(false);
-  const [securityVisible, setSecurityVisible] = useState(false);
-
+  const columns = [
+    {
+      title: '订单编号',
+      dataIndex: 'orderId',
+      key: 'orderId',
+      render: text => <a>{text}</a>,
+    },
+    {
+      title: '下单时间',
+      dataIndex: 'create_time',
+      key: 'create_time',
+    },
+    {
+      title: '商品名称',
+      dataIndex: 'type',
+      key: 'type',
+    },
+    {
+      title: '总金额',
+      key: 'tags',
+      dataIndex: 'tags',
+      render: (_, { tags }) => (
+        <>
+          {tags.map(tag => {
+            let color = tag.length > 5 ? 'geekblue' : 'green';
+            if (tag === 'loser') {
+              color = 'volcano';
+            }
+            return (
+              <Tag color={color} key={tag}>
+                {tag.toUpperCase()}
+              </Tag>
+            );
+          })}
+        </>
+      ),
+    },
+    {
+      title: '状态',
+      key: 'action',
+      render: (_, record) => (
+        <Space size="middle">
+          <a>已支付</a>
+        </Space>
+      ),
+    },
+    {
+      title: '操作',
+      key: 'del',
+      render: (_, record) => (
+        <Space size="middle">
+          <a>删除</a>
+        </Space>
+      ),
+    },
+  ];
+  const data = [
+    {
+      key: '1',
+      orderId: '3423sfaf32h2h42gcb94823ciodwie93jjks',
+      create_time: "2025-7-37 16:31",
+      type: '论文查重',
+      tags: ['￥23.31'],
+    },
+  ];
+  const handleOrder = () => {
+    Modal.confirm({
+      title:"我的订单",
+      icon: null,
+      width: 800,
+      closable: true,
+      content:(<>
+        <Table 
+          columns={columns}
+          dataSource={data}
+        />
+      </>),
+      footer:null,
+    });
+  }
   return (
     <div className="page-content">
-      {/* 顶部通知 */}
-      <Flex justify="center" className="mg-w-100">
+      <Flex justify="center">
         <Row className="mg-home-center">
           <Col span={24}>
             <Alert
@@ -75,8 +150,7 @@ export default function Personal() {
         </Row>
       </Flex>
 
-      {/* 用户信息卡片 */}
-      <Flex justify="center" className="mg-w-100" style={{ marginBottom: 32 }}>
+      <Flex justify="center" style={{ marginBottom: 32 }}>
         <Row
           className="mg-home-center"
           gutter={24}
@@ -93,7 +167,7 @@ export default function Personal() {
             >
               <Flex align="center" gap={24}>
                 <Image
-                  src="https://picsum.photos/100/100"
+                  src={logo}
                   alt="username_image"
                   style={{
                     borderRadius: "50%",
@@ -101,18 +175,13 @@ export default function Personal() {
                     height: 100,
                   }}
                 />
-                {/* 用户信息 */}
                 <div>
                   <Title level={3} style={{ margin: 0 }}>
                     {t('personal.user')}
                   </Title>
                   <Text type="secondary">ID: 20250526</Text>
                   <div style={{ marginTop: 8 }}>
-                    <Button 
-                      type="text" 
-                      icon={t('personal.edit')}
-                      onClick={() => setEditVisible(true)}
-                    >
+                    <Button  type="text" >
                       {t('personal.modify_profile')}
                     </Button>
                   </div>
@@ -124,13 +193,13 @@ export default function Personal() {
       </Flex>
 
       {/* 常用功能 */}
-      <Flex justify="center" className="mg-w-100">
+      <Flex justify="center">
         <Row className="mg-home-center">
           <Col span={24}>
             <Title level={3} style={{ marginBottom: 24 }}>
             {t('personal.frequently_used')}
             </Title>
-            <Flex wrap="wrap" gap={24} style={{ padding: "10px" }}>
+            <Flex wrap="wrap" gap={24} justify="space-evenly" style={{ padding: "10px" }}>
               <Link to={"/personal/scan"}>
                 <FunctionCard
                   icon={SearchOutlined}
@@ -145,52 +214,24 @@ export default function Personal() {
                   desc={t('personal.view_history')}
                 />
               </Link>
-              <Link onClick={()=>{message.warning('我的订单')}}>
+              <Link onClick={handleOrder}>
                 <FunctionCard
                   icon={ShoppingCartOutlined}
                   title={t('personal.my_orders')}
                   desc={t('personal.view_services')}
                 />
               </Link>
-              <div 
-                onClick={() => setSecurityVisible(true)}
-                style={{ cursor: "pointer" }}
-              >
+              <a onClick={()=>{message.warning('账号安全')}}>
                 <FunctionCard
                   icon={LockOutlined}
                   title={t('personal.account_security')}
                   desc={t('personal.security_management')}
                 />
-              </div>
+              </a>
             </Flex>
           </Col>
         </Row>
       </Flex>
-
-      {/* 编辑资料模态框 */}
-      <Modal
-        title="修改资料"
-        visible={editVisible}
-        onOk={() => setEditVisible(false)}
-        onCancel={() => setEditVisible(false)}
-        width={600}
-      >
-        <p>修改资料详情</p>
-        <p>1. 姓名：<Input placeholder="请输入姓名" /></p>
-        <p>2. 邮箱：<Input placeholder="请输入邮箱" /></p>
-      </Modal>
-
-      {/* 账户安全模态框 */}
-      <Modal
-        title="账户安全"
-        visible={securityVisible}
-        onOk={() => setSecurityVisible(false)}
-        onCancel={() => setSecurityVisible(false)}
-        width={600}
-      >
-        <p>账户安全设置</p>
-        <p>1. 登录密码：138****1234 <Button type="link">修改密码</Button></p>
-      </Modal>
     </div>
   );
 }

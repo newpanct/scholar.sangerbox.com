@@ -6,7 +6,7 @@ import iThenticate from '../../assets/home/iThenticate.png';
 const { Title, Paragraph, Text } = Typography;
 
 const PricingCard = ({ 
-  key,
+  // key,
   title, 
   price, 
   priceSubtext, 

@@ -9,19 +9,22 @@ import {
   Col,
   Radio,
   Image,
-  App,
   message,
+  Card,
+  Flex,
 } from "antd";
 import {
   UploadOutlined,
   DeleteOutlined,
   InboxOutlined,
+  ArrowLeftOutlined,
 } from "@ant-design/icons";
 import LoginModal from "../views/Login";
 import { useAuth } from "../context/AuthContext";
 import { useTranslation } from 'react-i18next';
 import TemporaryModal from "./TemporaryModal";
 import CodeModal from "../components/CodeModal";
+import iThenticate from "../assets/home/iThenticate.png";
 const { TextArea } = Input;
 const { Dragger } = Upload;
 export default function ThesisScan() {
@@ -32,7 +35,7 @@ export default function ThesisScan() {
   const [file, setFile] = useState(null);
   const [selectedType, setSelectedType] = useState(1); // 1:文件上传，4:文本粘贴
   const [showLoginModal, setShowLoginModal] = useState(false);
-  const [show,setShow] = useState(false);//未登录
+  const [show,setShow] = useState(false); //未登录
   const [showCodeModal, setShowCodeModal] = useState(false);
   const [codeInfo, setCodeInfo] = useState({});
   // 优化文件验证逻辑
@@ -70,11 +73,11 @@ export default function ThesisScan() {
       return;
     }
 
-    // 修改4：检查文件是否存在（单文件判断）
     if (selectedType === 1 && !file) {
       message.error("请选择文件");
       return;
     }
+
     if (selectedType === 4 && !values.text) {
       message.error("请输入粘贴内容");
       return;
@@ -85,8 +88,8 @@ export default function ThesisScan() {
       goodsName:"UK",
       title:values.title,
       txtContent:values.text,
-      type:0,
-      file:file, // 修改5：传递单文件
+      type:file?1:0,
+      file:file,
     }
     if(!obj) {
       message.warning('请输入完整信息');
@@ -95,7 +98,6 @@ export default function ThesisScan() {
     setCodeInfo(obj);
   };
 
-  // 修改6：移除文件时设置为null
   const handleRemove = () => {
     if (file) {
       message.success(`已删除：${file.name}`);
@@ -117,17 +119,16 @@ export default function ThesisScan() {
 
   const handleReset = () => {
     form.resetFields();
-    setFile(null); // 修改7：重置时清空文件
+    setFile(null); 
   };
 
   return (
-    <App>
+    <>
       <LoginModal
         visible={showLoginModal}
         setShow={setShowLoginModal}
         onCancel={() => setShowLoginModal(false)}
       />
-
       <Form
         form={form}
         layout="vertical"
@@ -185,18 +186,16 @@ export default function ThesisScan() {
             label={t('personal.text_paste')}
             rules={[{ required: true, message: t('personal.input_paste_content_hint') }]}
           >
-            <TextArea rows={8} placeholder={t('personal.paste_text_content_hint')} showCount maxLength={10000}/>
+            <TextArea rows={8} placeholder={t('personal.paste_text_content_hint')}/>
           </Form.Item>
         )}
 
         {selectedType === 1 && (
           <Form.Item
-            // name="upload"
             label={t('personal.file_upload')}
             rules={[{ required: true, message: t('personal.select_file_hint') }]}
           >
             <div>
-              {/* 修改8：展示单个文件 */}
               {file && (
                 <div className="mg-upload-list">
                   <span
@@ -260,6 +259,6 @@ export default function ThesisScan() {
         onCancel={() => setShowCodeModal(false)} 
         codeInfo={codeInfo}
       />
-    </App>
+    </>
   );
 }

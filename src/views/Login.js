@@ -71,7 +71,7 @@ const LoginModal = ({ visible, onCancel,setShow }) => {
         password: value.password,
       };
       localStorage.setItem("userInfo", JSON.stringify(userInfo));
-      localStorage.setItem("auth", "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJVU0VSIiwiZXhwIjoxNzUxOTU4NzAxLCJpYXQiOjE3NTE5NTE1MDEsInVzZXJuYW1lIjoiMTcyNjUxNzg0MjQifQ.2MPOHorJOuvqQTukPwsRG4RtuACgCiHHxEK2QKYgWMo");
+      localStorage.setItem("auth", "");
       setIsLoggedIn(true); // 触发全局状态更新
       onCancel();
       message.success(t("msg.login_success"));
