@@ -1,4 +1,4 @@
-import { Typography, Flex, Row, Col, Space, Button,Collapse  } from 'antd';
+import { Typography, Flex, Row, Col, Space,Card, Button,Collapse  } from 'antd';
 import { CheckCircleFilled } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import {  useNavigate } from "react-router-dom";
@@ -102,12 +102,11 @@ export default function Pricing() {
 
       <Flex justify='center' className='mg-w-100'>
         <Row className='mg-container'>
-          
           <Col span={24}>
-            <Flex vertical>
+            <Space direction='vertical' size={30}>
+              <Card hoverable>
                 <Space direction='vertical' style={{width:"100%"}}>
                   <Flex vertical>
-                    <Title level={2}>{t('pricing.up_txt')}</Title>
                     <Flex justify="space-evenly" gap="50px">
                       {paperCards.map((card, index) => (
                         <div key={index} style={{width:"35%"}}>
@@ -128,9 +127,10 @@ export default function Pricing() {
                     </Flex>
                   </Flex>
                 </Space>
+              </Card>
+              <Card hoverable>
                 <Space direction='vertical' style={{width:"100%"}}>
                   <Flex vertical>
-                    <Title level={2}>{t('pricing.up_img')}</Title>
                     <Flex justify="space-evenly" gap="50px">
                       {imgsCards.map((card, index) => (
                         <div key={index} style={{width:"35%"}}>
@@ -151,7 +151,9 @@ export default function Pricing() {
                     </Flex>
                   </Flex>
                 </Space>
-            </Flex>
+              </Card>
+
+            </Space>
           </Col>
 
         </Row>

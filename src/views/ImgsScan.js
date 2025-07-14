@@ -1,12 +1,27 @@
 import { useState } from "react";
-import { Form, Upload, Input, Space, Button,Radio,Card,Flex, message } from "antd";
-import { UploadOutlined, DeleteOutlined, InboxOutlined } from "@ant-design/icons";
+import {
+  Form,
+  Upload,
+  Input,
+  Space,
+  Button,
+  Radio,
+  Card,
+  Flex,
+  message,
+} from "antd";
+import {
+  UploadOutlined,
+  DeleteOutlined,
+  InboxOutlined,
+} from "@ant-design/icons";
 import { useAuth } from "../context/AuthContext";
 import LoginModal from "../views/Login";
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from "react-i18next";
 import TemporaryModal from "./TemporaryModal";
-import imagetwin from "../assets/login.svg";
 import sangerbox from "../assets/SangerboxLogo.png";
+import iThenticate from "../assets/home/iThenticate.png";
+import imagetwin from "../assets/login.svg";
 const { Dragger } = Upload;
 export default function ImgsScan() {
   const { t } = useTranslation();
@@ -14,18 +29,19 @@ export default function ImgsScan() {
   const [form] = Form.useForm();
   const [fileList, setFileList] = useState([]);
   const [imgs, setImgs] = useState([]);
-  const [showLoginModal, setShowLoginModal] = useState(false); 
+  const [showLoginModal, setShowLoginModal] = useState(false);
   const [selectedType, setSelectedType] = useState(1); // 单选框
-  const [show,setShow] = useState(false);//未登录
+  const [show, setShow] = useState(false); //未登录
   // 优化文件验证逻辑
   const validateFile = (file) => {
-    const allowedExts = ["pdf",  "docx"];
+    const allowedExts = ["pdf", "docx"];
     const ext = (file.name.toLowerCase().split(".").pop() || "").trim();
     if (!allowedExts.includes(ext)) {
       message.error(`不支持的文件格式: ${ext}，仅支持pdf、docx`);
       return false;
     }
-    if (file.size > 10 * 1024 * 1024) { // 10MB限制
+    if (file.size > 10 * 1024 * 1024) {
+      // 10MB限制
       message.error(`文件大小超过限制，最大支持10MB`);
       return false;
     }
@@ -33,12 +49,12 @@ export default function ImgsScan() {
   };
   const uploadProps = {
     name: "files",
-    maxCount:1,
+    maxCount: 1,
     accept: ".pdf,.docx",
     showUploadList: false,
     beforeUpload: (file) => {
       setFileList([file]);
-      return false; 
+      return false;
     },
     onRemove: (file) => {
       handleFileRemove(file);
@@ -86,16 +102,21 @@ export default function ImgsScan() {
         alignItems: "center",
       }}
     >
-      <span>{imgs.length === 0 ? t('personal.select_file') : t('personal.continue_select')}</span>
+      <span>
+        {imgs.length === 0
+          ? t("personal.select_file")
+          : t("personal.continue_select")}
+      </span>
       <UploadOutlined className="text-lg" />
     </div>
   );
   const onFinish = (value) => {
-    console.log("img-value",value);
-    if (!isLoggedIn) { // 使用全局状态判断
+    console.log("img-value", value);
+    if (!isLoggedIn) {
+      // 使用全局状态判断
       // setShowLoginModal(true); 作废
       setShow(true);
-      message.warning("请先登录")
+      message.warning("请先登录");
       return;
     }
     message.success("Submit success!");
@@ -108,12 +129,12 @@ export default function ImgsScan() {
     message.success("重置");
     setFileList([]);
     setImgs([]);
-    form.resetFields(); 
-  }
+    form.resetFields();
+  };
 
   const handleRadioChange = (e) => {
     setSelectedType(e.target.value);
-  }
+  };
 
   return (
     <>
@@ -122,6 +143,13 @@ export default function ImgsScan() {
         setShow={setShowLoginModal}
         onCancel={() => setShowLoginModal(false)} // 关闭弹窗
       />
+      <Card style={{ width: "100%", flex: "1", marginBottom: "10px" }}>
+        <div className="dom-img">
+          <img alt="iThenticate" style={{ width: 260 }} src={imagetwin} />
+          <img alt="iThenticate" style={{ width: 260 }} src={sangerbox} />
+        </div>
+        <p>{t("iThenticate_home")}</p>
+      </Card>
       <Form
         form={form}
         layout="vertical"
@@ -129,144 +157,145 @@ export default function ImgsScan() {
         onFinishFailed={onFinishFailed}
         autoComplete="off"
       >
-
-      <Radio.Group
-        name="radiogroup"
-        defaultValue={1}
-        onChange={handleRadioChange}
-        options={[
-          { value: 1, label: t('personal.upload_document') },
-          { value: 2, label: t('personal.upload_image') },
-        ]}
-        style={{ marginBottom: '16px' }}
-      />
-          {/* 文档上传 */}
-          {selectedType === 1 && (
+        <Radio.Group
+          name="radiogroup"
+          defaultValue={1}
+          onChange={handleRadioChange}
+          options={[
+            { value: 1, label: t("personal.upload_document") },
+            { value: 2, label: t("personal.upload_image") },
+          ]}
+          style={{ marginBottom: "16px" }}
+        />
+        {/* 文档上传 */}
+        {selectedType === 1 && (
           <Form.Item
             // name="upload"
-            label={t('personal.upload_document')}
-            rules={[{ required: true, message: t('personal.select_file_hint') }]}
+            label={t("personal.upload_document")}
+            rules={[
+              { required: true, message: t("personal.select_file_hint") },
+            ]}
           >
-          <div>
-          {/* 自定义文件列表展示 */}
-          <div>
-              {fileList.map((file) => (
-              <div key={file.uid}>
+            <div>
+              {/* 自定义文件列表展示 */}
+              <div>
+                {fileList.map((file) => (
+                  <div key={file.uid}>
+                    <div className="mg-upload-list">
+                      <span
+                        style={{
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {file.name}
+                      </span>
+                      <Button
+                        type="text"
+                        icon={<DeleteOutlined />}
+                        onClick={() => handleFileRemove(file)}
+                        style={{
+                          marginRight: "5px",
+                          color: "#ff4d4f",
+                          transition: "color 0.3s ease",
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <Dragger {...uploadProps}>
+                <p className="ant-upload-drag-icon">
+                  <InboxOutlined />
+                </p>
+                <p className="ant-upload-text" style={{ fontSize: "16px" }}>
+                  {t("personal.upload_hint")}
+                </p>
+                <p
+                  className="ant-upload-hint"
+                  style={{ color: "#666", marginTop: "8px" }}
+                >
+                  {t("pricing.limits_paper")}
+                  <br />
+                  {t("personal.file_restriction_3")}
+                </p>
+              </Dragger>
+            </div>
+          </Form.Item>
+        )}
+
+        {/* 图片上传 */}
+        {selectedType === 2 && (
+          <Form.Item
+            name="img"
+            label={t("personal.upload_image")}
+            rules={[
+              { required: true, message: t("personal.select_file_hint") },
+            ]}
+            style={{ marginBottom: "10px" }}
+          >
+            <div>
+              {imgs.map((file) => (
+                <div key={file.uid}>
                   <div className="mg-upload-list">
-                  <span
+                    <span
                       style={{
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap",
+                        maxWidth: "280px",
                       }}
-                  >
+                    >
                       {file.name}
-                  </span>
-                  <Button
+                    </span>
+                    <Button
                       type="text"
                       icon={<DeleteOutlined />}
-                      onClick={() => handleFileRemove(file)}
+                      onClick={() => handleRemove(file)}
                       style={{
-                      marginRight: "5px",
-                      color: "#ff4d4f",
-                      transition: "color 0.3s ease",
+                        marginRight: "5px",
+                        color: "#ff4d4f",
+                        transition: "color 0.3s ease",
                       }}
-                  />
+                    />
                   </div>
-              </div>
-              ))}
-          </div>
-          <Dragger {...uploadProps}>
-              <p className="ant-upload-drag-icon">
-              <InboxOutlined />
-              </p>
-              <p className="ant-upload-text" style={{ fontSize: "16px" }}>
-              {t('personal.upload_hint')}
-              </p>
-              <p
-              className="ant-upload-hint"
-              style={{ color: "#666", marginTop: "8px" }}
-              >
-              {t('pricing.limits_paper')}
-              <br />
-              {t('personal.file_restriction_3')}
-              </p>
-          </Dragger>
-          </div>
-          </Form.Item>
-          )}
-
-          {/* 图片上传 */}
-          {selectedType === 2 && (
-            <Form.Item
-              name="img"
-              label={t('personal.upload_image')}
-              rules={[{ required: true, message: t('personal.select_file_hint') }]}
-              style={{ marginBottom: "10px" }}
-            >
-                <div>
-                  {imgs.map((file) => (
-                    <div key={file.uid}>
-                      <div className="mg-upload-list">
-                        <span
-                          style={{
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
-                            whiteSpace: "nowrap",
-                            maxWidth: "280px",
-                          }}
-                        >
-                          {file.name}
-                        </span>
-                        <Button
-                          type="text"
-                          icon={<DeleteOutlined />}
-                          onClick={() => handleRemove(file)}
-                          style={{
-                            marginRight: "5px",
-                            color: "#ff4d4f",
-                            transition: "color 0.3s ease",
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                  <div className="mg-upload">
-                    <Upload
-                      multiple // 支持多选
-                      fileList={imgs} // 受控文件列表
-                      onChange={handleChange}
-                      beforeUpload={() => false} // 禁用自动上传（仅本地展示）
-                      accept=".jpg,.jpeg,.png,.bmp,.tif,.tiff"
-                      showUploadList={false} // 禁用默认文件列表
-                    >
-                      <Button type="dashed" style={{ height: "40px", width: "100%" }}>
-                        {uploadButton}
-                      </Button>
-                    </Upload>
-                  </div>
-                  {t('pricing.limits_imgs')}
                 </div>
-            </Form.Item>
-          )}
+              ))}
+              <div className="mg-upload">
+                <Upload
+                  multiple // 支持多选
+                  fileList={imgs} // 受控文件列表
+                  onChange={handleChange}
+                  beforeUpload={() => false} // 禁用自动上传（仅本地展示）
+                  accept=".jpg,.jpeg,.png,.bmp,.tif,.tiff"
+                  showUploadList={false} // 禁用默认文件列表
+                >
+                  <Button
+                    type="dashed"
+                    style={{ height: "40px", width: "100%" }}
+                  >
+                    {uploadButton}
+                  </Button>
+                </Upload>
+              </div>
+              {t("pricing.limits_imgs")}
+            </div>
+          </Form.Item>
+        )}
 
         <Form.Item>
           <Space align="center">
             <Button type="primary" htmlType="submit" className="mg-btn">
-            {t('personal.submit_image')}
+              {t("personal.submit_image")}
             </Button>
-            <Button type="primary" className="mg-btn"
-            onClick={handleReset}
-            >
-            {t('personal.reset')}
+            <Button type="primary" className="mg-btn" onClick={handleReset}>
+              {t("personal.reset")}
             </Button>
           </Space>
         </Form.Item>
       </Form>
-      <TemporaryModal 
-        show={show}
-        setShow={setShow}
-      />
+      <TemporaryModal show={show} setShow={setShow} />
     </>
   );
 }

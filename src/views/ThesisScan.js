@@ -129,6 +129,17 @@ export default function ThesisScan() {
         setShow={setShowLoginModal}
         onCancel={() => setShowLoginModal(false)}
       />
+      
+          <Card 
+                style={{ width: "100%",flex:'1',marginBottom:"10px" }}
+            >
+                <div className="dom-img">
+                     <img alt="iThenticate" style={{ width: 260 }} src={iThenticate} />
+                  </div>
+                  <p>
+                    {t('iThenticate_home')}
+                  </p>
+               </Card>
       <Form
         form={form}
         layout="vertical"
