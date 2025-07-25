@@ -1,217 +1,223 @@
-import { Modal } from "antd";
-import { useEffect, useState } from "react";
-import scanApi from "../api/scan";
-import { message, Button, Spin, Flex, Badge, Descriptions, Statistic } from "antd";
+import { Modal, message, Button, Flex, Descriptions, Statistic, Tag } from "antd";
+import { useEffect, useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
-const { Timer } = Statistic;
+import scanApi from "../api/scan";
 
-export default function CodeModal({ open, onCancel, codeInfo }) {
+const { Timer } = Statistic;
+// 常量定义
+// const COUNT_DOWN_TIME = 40 * 1000; // 倒计时时间(ms)
+const COUNT_DOWN_TIME = 5 * 60 * 1000; // 倒计时时间(ms)
+const POLL_INTERVAL = 1200; // 轮询间隔(ms)
+
+export default function CodeModal({ open, onCancel, codeInfo, type }) {
   const { t } = useTranslation();
   const [payInfo, setPayInfo] = useState({});
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [polling, setPolling] = useState(false);
   const [pollInterval, setPollInterval] = useState(null);
+  const [count, setCount] = useState(null);
 
+  // 清除轮询定时器
   useEffect(() => {
-    // 清除轮询定时器
     return () => {
-      if (pollInterval) {
-        clearInterval(pollInterval);
-      }
+      pollInterval && clearInterval(pollInterval);
     };
   }, [pollInterval]);
 
-  // 倒计时结束回调
+  // 统一错误处理
+  const handleApiError = (response) => {
+    const errorMsg = response.data?.message || t('msg.error');
+    if ([400, 401, 500].includes(response.data?.code)) {
+      message.warning(errorMsg);
+      return true;
+    }
+    return false;
+  };
+
+  // 关闭支付弹窗和清理状态
   const handleCountdownFinish = () => {
     stopPolling();
     setShow(false);
     setPayInfo({});
-    message.warning("支付超时，请重新提交论文发起支付");
+    setCount(null);
   };
 
-  const askSubmission = async (obj) => {
+  // 处理支付结果确认
+  const handleConfirmCheck = useCallback(async (orderId) => {
     try {
-      setLoading(true);
-      const response = await scanApi.askSubmission(obj);
-      if (response && response.data !== '' && response.code === 200) {
-        setShow(true);
-        message.success("生成订单成功");
-        onCancel();
-        const jsonOrder = JSON.parse(response.msg);
-        const url = `data:image/jpeg;base64,${jsonOrder.toImgBase}`;
-        const orderId = response.data.data.orderId;
-        const obj = {
-          title: codeInfo.title,
-          goodsName: codeInfo.goodsName,
-          agentOrderId: response.data.data.agentOrderId,
-          orderNo: jsonOrder.orderNo,
-          wordCount: response.data.data.wordCount,
-          price: response.data.data.price,
-          imgUrl: url,
-        };
-        setPayInfo(obj);
-        if (orderId) {
-          // 执行轮询
-          startPolling(orderId);
-        }
-      } else {
-        message.warning(response.msg || "失败");
+      const params = { orderNo: orderId, email: codeInfo.email };
+      const apiMethod = type === "imgs" 
+        ? scanApi.imgConfirmCheck 
+        : scanApi.textOrDocConfirmCheck;
+
+      const response = await apiMethod(params);
+      if (response?.code === 200) {
+        message.success(t('payment.success'));
+        // 清理状态
+        setCount(null);
+        setPollInterval(null);
+        setShow(false);
+        setPayInfo({});
       }
     } catch (error) {
       console.error(error);
-    } finally {
-      setLoading(false);
     }
-  };
+  }, [type, codeInfo.email, t]);
 
-  const pollGetPayStatus = async (orderId) => {
-    if (!orderId) {
-      message.warning("订单号错误");
-      stopPolling();
-      return;
-    }
-    try {
-      const response = await scanApi.startTurniCheck(orderId);
-      if (response && response.code === 200) {
-        message.success("支付成功");
-        stopPolling();
-      } else {
-        // message.warning('请支付');
-      }
-    } catch (error) {
-      console.error("error", error);
-    }
-  };
-
-  const startPolling = (orderId) => {
+  // 开始轮询
+  const startPolling = useCallback((orderId) => {
     if (pollInterval) clearInterval(pollInterval);
-    setPolling(true);
-    const interval = setInterval(async () => {
-      await pollGetPayStatus(orderId);
-    }, 1200);
+    
+    const interval = setInterval(() => {
+      handleConfirmCheck(orderId);
+    }, POLL_INTERVAL);
+    
     setPollInterval(interval);
-  };
+  }, [pollInterval, handleConfirmCheck]);
 
   // 停止轮询
   const stopPolling = () => {
-    setPolling(false);
     if (pollInterval) {
       clearInterval(pollInterval);
       setPollInterval(null);
     }
   };
 
-  const items = [
-    {
-      key: "1",
-      label: "文章标题",
-      children: payInfo.title,
+  // 通用提交处理
+  const handleCheckSubmit = async (apiMethod) => {
+    try {
+      setLoading(true);
+      const response = await apiMethod(codeInfo);
+
+      // 统一错误处理
+      if (handleApiError(response)) {
+        return;
+      }
+
+      if (response?.code === 200 && response.data !== '') {
+        // 处理订单信息
+        const jsonOrder = JSON.parse(response.msg);
+        const payData = {
+          title: codeInfo.title,
+          fileType: codeInfo.fileType,
+          taskId: response.data.taskId,
+          orderNo: response.data.orderNo,
+          price: response.data.price,
+          imgUrl: `data:image/jpeg;base64,${jsonOrder.toImgBase}`,
+        };
+
+        setPayInfo(payData);
+        setCount(Date.now() + COUNT_DOWN_TIME);
+        setShow(true);
+        onCancel();
+
+        // 启动轮询
+        if (payData.orderNo) {
+          startPolling(payData.orderNo);
+        }
+      } else {
+        message.warning(response.msg || t('msg.error'));
+      }
+    } catch (error) {
+      console.error(error);
+      message.error(t('msg.network_error'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // 提交处理分发
+  const handleSubmit = () => {
+    const apiMap = {
+      paper: scanApi.textOrDocCheckSubmit,
+      imgs: scanApi.imgCheckSubmit
+    };
+    const apiMethod = apiMap[type];
+    if (apiMethod) {
+      handleCheckSubmit(apiMethod);
+    }
+  };
+
+  // 订单信息配置
+  const orderItems = [
+    { key: "1", label: t("table.title"), children: payInfo.title,
+    span: "filled", },
+    // { key: "2", label: t("table.fileType"), children: payInfo.fileType, span: "filled" },
+    { 
+      key: "6", 
+      label: t("table.price"), 
+      children: <Tag color="success">{`${payInfo.price}RMB`}</Tag> ,
     },
-    {
-      key: "2",
-      label: "类别系列",
-      children: payInfo.goodsName,
-      span: "filled",
-    },
-    {
-      key: "5",
-      label: "字数",
-      children: payInfo.wordCount,
-    },
-    {
-      key: "6",
-      label: "支付金额",
-      span: "filled",
-      children: payInfo.price + "RMB",
-    },
-    {
-      key: "3",
-      label: "论文编号",
-      span: "filled",
-      children: payInfo.agentOrderId,
-    },
-    {
-      key: "4",
-      label: "订单编号",
-      span: "filled",
-      children: payInfo.orderNo,
-    },
+    { key: "4", label: t("table.orderNo"), children: payInfo.orderNo, span: "filled" },
+    // { 
+    //   key: "3", 
+    //   label: t("table.taskId"), 
+    //   children: payInfo.taskId || "not data", 
+    //   span: "filled" 
+    // },
     {
       key: "7",
-      label: "微信支付",
+      label: t("table.weChat_pay"),
       span: "filled",
-      children: (
-        <>
-          <img alt="二维码" src={payInfo.imgUrl} />
-        </>
-      ),
+      children: payInfo.imgUrl && <img alt="payInfo_imgUrl" src={payInfo.imgUrl}/>
     },
     {
       key: "8",
-      label: "倒计时",
+      label: t("table.countdown"),
       span: "filled",
-      children: (
-        <>
-          <Timer
-            style={{ textAlign: "center" }}
-            type="countdown"
-            // value={Date.now() + 5 * 60 * 1000}
-            value={Date.now() + 20 * 1000}
-            onFinish={handleCountdownFinish}
-          />
-        </>
-      ),
+      children: count && (
+        <Timer
+          style={{ textAlign: "center" }}
+          type="countdown"
+          value={count}
+          onFinish={handleCountdownFinish}
+        />
+      )
     },
   ];
 
   return (
     <>
+      {/* 支付详情模态框 */}
       <Modal
         open={show}
-        onOk={() => setShow(false)}
         onCancel={handleCountdownFinish}
         footer={[]}
         maskClosable={false}
+        width={600}
+        destroyOnHidden
       >
-        {loading ? (
-          <div className="flex justify-center items-center py-10">
-            <Spin size="large" />
-            <span className="ml-3">正在生成订单，请稍候...</span>
-          </div>
-        ) : (
-          <>
-            <Descriptions title="订单信息" bordered items={items} />
-            <div style={{ textAlign: "center" }}>提示：未完成支付前，请勿关闭此窗口</div>
-          </>
-        )}
+        <Descriptions title={t("table.order_info")} bordered items={orderItems} />
+        <div style={{ textAlign: "center", marginTop: 16 }}>
+          {t('payment.tip')}
+        </div>
       </Modal>
+
+      {/* 确认支付模态框 */}
       <Modal
         open={open}
-        onOk={onCancel}
         onCancel={onCancel}
         maskClosable={false}
-        title="重要提示"
+        title={t('pricing.warm_tip_title')}
         width={300}
         footer={[
           <Flex justify="space-evenly" key="flex">
-            <Button key="back" onClick={onCancel}>
-              {t("go_back")}
-            </Button>
+            <Button onClick={onCancel}>{t("go_back")}</Button>
             <Button
-              key="submit"
               type="primary"
-              onClick={() => askSubmission(codeInfo)}
+              loading={loading}
+              onClick={handleSubmit}
             >
               {t("login.confirm")}
             </Button>
           </Flex>,
         ]}
+        destroyOnHidden
       >
         <div style={{ textAlign: "center" }}>
-          支付成功后将进入排队等待
+          {t('payment.waiting_tip')}
           <br />
-          检测一旦支付,暂不接受退款,敬请谅解
+          {t('payment.refund_tip')}
         </div>
       </Modal>
     </>

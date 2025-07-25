@@ -25,19 +25,36 @@ import { useTranslation } from 'react-i18next';
 import TemporaryModal from "./TemporaryModal";
 import CodeModal from "../components/CodeModal";
 import iThenticate from "../assets/home/iThenticate.png";
+import scanApi from "../api/scan";
 const { TextArea } = Input;
 const { Dragger } = Upload;
 export default function ThesisScan() {
   const { t } = useTranslation();
   const { isLoggedIn } = useAuth();
   const [form] = Form.useForm();
-  // 修改1：将fileList从数组改为单个文件对象（初始为null）
   const [file, setFile] = useState(null);
   const [selectedType, setSelectedType] = useState(1); // 1:文件上传，4:文本粘贴
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [show,setShow] = useState(false); //未登录
   const [showCodeModal, setShowCodeModal] = useState(false);
   const [codeInfo, setCodeInfo] = useState({});
+
+  // 组件挂载时检查并设置默认邮箱
+  useEffect(() => {
+    try {
+      const userInfoStr = localStorage.getItem('userInfo');
+      if (userInfoStr) {
+        const userInfo = JSON.parse(userInfoStr);
+        // 若存在邮箱信息，设置到表单
+        if (userInfo?.email) {
+          form.setFieldsValue({ email: userInfo.email });
+        }
+      }
+    } catch (error) {
+      console.error('解析用户信息失败:', error);
+    }
+  }, [form]); // 依赖form实例
+
   // 优化文件验证逻辑
   const validateFile = (file) => {
     const allowedExts = ["pdf", "docx"];
@@ -51,13 +68,14 @@ export default function ThesisScan() {
 
   const uploadProps = {
     name: "files",
-    accept: ".pdf,.docx",
+    accept: ".docx",
     showUploadList: false,
     beforeUpload: (newFile) => {
       if (!validateFile(newFile)) return false;
       setFile(newFile);
-      message.success(`文件：${newFile.name}`);
-      return false; // 阻止自动上传
+      form.setFieldsValue({ file: newFile });
+      message.success(`${t("msg.file")} -- ${newFile.name}`);
+      return false;
     },
     onRemove: () => {
       handleRemove();
@@ -67,11 +85,9 @@ export default function ThesisScan() {
   };
 
   const onFinish = async (values) => {
-    if (!isLoggedIn) {
-      message.warning("请先登录");
-      setShow(true);
-      return;
-    }
+    const fileType = selectedType === 1 ? "document" : 
+    selectedType === 4 ? "text" : 
+    null;
 
     if (selectedType === 1 && !file) {
       message.error("请选择文件");
@@ -84,24 +100,44 @@ export default function ThesisScan() {
     }
 
     const obj = {
-      checkCode:12,
-      goodsName:"UK",
+      fileType:fileType,
       title:values.title,
-      txtContent:values.text,
-      type:file?1:0,
-      file:file,
+      email:values.email,
+      authorFirst:values.first,
+      authorLast:values.last,
+      text:selectedType === 4 ? values.text : null,
+      wordFile:selectedType === 1 ? file : null,
+      code:null,
     }
-    if(!obj) {
-      message.warning('请输入完整信息');
-    }
-    setShowCodeModal(true);
     setCodeInfo(obj);
+    const status = await isEmail(values.email);
+    if(status){
+      setShowCodeModal(true);
+    }else{
+      setShow(true);
+    }
+  };
+  // 用户是否注册
+  const isEmail = async (email) => {
+    try {
+      const response = await scanApi.isEmail(email);
+      if (response && response.code === 200) {
+        return true;
+      } else {
+        return false;
+      }
+    } catch (error) {
+      message.error(t('msg.error'));
+      console.error(error);
+      return false;
+    }
   };
 
   const handleRemove = () => {
     if (file) {
-      message.success(`已删除：${file.name}`);
+      message.success(`${t("msg.del")} -- ${file.name}`);
       setFile(null);
+      form.setFieldsValue({ file: null });
     }
   };
 
@@ -109,11 +145,10 @@ export default function ThesisScan() {
     const newType = e.target.value;
     setSelectedType(newType);
 
-    // 切换时清空非当前类型的输入
     if (newType === 1) {
       form.setFieldsValue({ text: '' });
     } else {
-      setFile(null); // 切换到文本时清空文件
+      setFile(null);
     }
   };
 
@@ -130,16 +165,17 @@ export default function ThesisScan() {
         onCancel={() => setShowLoginModal(false)}
       />
       
-          <Card 
-                style={{ width: "100%",flex:'1',marginBottom:"10px" }}
-            >
-                <div className="dom-img">
-                     <img alt="iThenticate" style={{ width: 260 }} src={iThenticate} />
-                  </div>
-                  <p>
-                    {t('iThenticate_home')}
-                  </p>
-               </Card>
+      <Card 
+        style={{ width: "100%",flex:'1',marginBottom:"10px" }}
+      >
+        <div className="dom-img">
+          <img alt="iThenticate" style={{ width: 260 }} src={iThenticate} />
+        </div>
+        <p>
+          {t('iThenticate_home')}
+        </p>
+      </Card>
+      
       <Form
         form={form}
         layout="vertical"
@@ -148,17 +184,7 @@ export default function ThesisScan() {
         colon={false}
       >
         <Row justify="space-between">
-          <Col span={7}>
-            <Form.Item
-              name="title"
-              label={t('personal.title')}
-              rules={[{ required: true, message: t('personal.input_title_hint') }]}
-              style={{ marginBottom: "10px" }}
-            >
-              <Input placeholder={t('personal.input_title_hint')} />
-            </Form.Item>
-          </Col>
-          <Col span={7}>
+          <Col span={11}>
             <Form.Item
               name="last"
               label={t('personal.surname')}
@@ -168,18 +194,39 @@ export default function ThesisScan() {
               <Input placeholder={t('personal.input_surname_hint')} />
             </Form.Item>
           </Col>
-          <Col span={7}>
+          <Col span={11}>
             <Form.Item
               name="first"
               label={t('personal.given_name')}
-              rules={[{ required: true, message:t('personal.input_given_name_hint') }]}
+              rules={[{ required: true, message: t('personal.input_given_name_hint') }]}
               style={{ marginBottom: "10px" }}
             >
               <Input placeholder={t('personal.input_given_name_hint')} />
             </Form.Item>
           </Col>
         </Row>
-
+        <Row justify="space-between">
+          <Col span={11}>
+            <Form.Item
+              name="email"
+              label={t("login.email")}
+              rules={[{ required: true,type: 'email', message: t('login.ple_email') }]}
+              style={{ marginBottom: "10px" }}
+            >
+              <Input placeholder={t('login.ple_email')} />
+            </Form.Item>
+          </Col>
+          <Col span={11}>
+            <Form.Item
+              name="title"
+              label={t('personal.title')}
+              rules={[{ required: true, message: t('personal.input_title_hint') }]}
+              style={{ marginBottom: "10px" }}
+            >
+              <Input placeholder={t('personal.input_title_hint')} />
+            </Form.Item>
+          </Col>
+        </Row>
         <Radio.Group
           name="radiogroup"
           defaultValue={1}
@@ -203,6 +250,7 @@ export default function ThesisScan() {
 
         {selectedType === 1 && (
           <Form.Item
+            name="file"
             label={t('personal.file_upload')}
             rules={[{ required: true, message: t('personal.select_file_hint') }]}
           >
@@ -230,22 +278,25 @@ export default function ThesisScan() {
                   />
                 </div>
               )}
+              {
+              !file &&
               <Dragger {...uploadProps}>
                 <p className="ant-upload-drag-icon">
                   <InboxOutlined />
                 </p>
                 <p className="ant-upload-text" style={{ fontSize: "16px" }}>
-                  {file ? "点击或拖拽新文件替换当前文件" : t('personal.upload_hint')}
+                  {t('personal.upload_hint')}
                 </p>
                 <p
                   className="ant-upload-hint"
                   style={{ color: "#666", marginTop: "8px" }}
                 >
                   {t("pricing.limits_word")}
-              <br />
-              {t('personal.file_restriction_3')}
+                  <br />
+                  {t('personal.file_restriction_3')}
                 </p>
               </Dragger>
+              }
             </div>
           </Form.Item>
         )}
@@ -253,22 +304,28 @@ export default function ThesisScan() {
         <Form.Item>
           <Space align="center">
             <Button type="primary" htmlType="submit" className="mg-btn">
-            {t('personal.submit_paper')}
+              {t('personal.submit_paper')}
             </Button>
             <Button type="primary" className="mg-btn" onClick={handleReset}>
-            {t('personal.reset')}
+              {t('personal.reset')}
             </Button>
           </Space>
         </Form.Item>
+
       </Form>
+      
       <TemporaryModal 
         show={show}
         setShow={setShow}
+        fileInfo={codeInfo}
+        type="paper"
       />
+      
       <CodeModal 
         open={showCodeModal} 
         onCancel={() => setShowCodeModal(false)} 
         codeInfo={codeInfo}
+        type="paper"
       />
     </>
   );

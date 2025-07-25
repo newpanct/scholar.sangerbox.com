@@ -1,8 +1,9 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from "react-i18next";
 import {
   Button,
+  Spin,
   Space,
   Typography,
   Flex,
@@ -24,10 +25,21 @@ import {
   ShoppingCartOutlined,
   TagOutlined,
   SearchOutlined,
+  MailOutlined,
 } from "@ant-design/icons";
+import { useAuth } from "../../context/AuthContext";
 import logo from "../../assets/icon.png";
+import authApi from "../../api/auth";
+import logoLogin from "../../assets/SangerboxLogo.png";
+import LoginModal from "../../views/Login";
 const { Title, Text } = Typography;
-
+const HeaderModal = () => {
+  return (
+    <Flex justify="center">
+      <img src={logoLogin} style={{ width: "220px" }} alt="logoLogin" />
+    </Flex>
+  );
+};
 const FunctionCard = ({ icon: Icon, title, desc, onClick }) => (
   <Card
     hoverable
@@ -46,110 +58,53 @@ const FunctionCard = ({ icon: Icon, title, desc, onClick }) => (
     <Card.Meta title={title} description={desc} />
   </Card>
 );
-
 export default function Personal() {
+  const [show, setShow] = useState();// 登录
+  const { isLoggedIn,setIsLoggedIn } = useAuth();
+  const userInfo = JSON.parse(localStorage.getItem("userInfo"));
   const { t } = useTranslation();
-  const columns = [
-    {
-      title: '订单编号',
-      dataIndex: 'orderId',
-      key: 'orderId',
-      render: text => <a>{text}</a>,
-    },
-    {
-      title: '下单时间',
-      dataIndex: 'create_time',
-      key: 'create_time',
-    },
-    {
-      title: '商品名称',
-      dataIndex: 'type',
-      key: 'type',
-    },
-    {
-      title: '总金额',
-      key: 'tags',
-      dataIndex: 'tags',
-      render: (_, { tags }) => (
-        <>
-          {tags.map(tag => {
-            let color = tag.length > 5 ? 'geekblue' : 'green';
-            if (tag === 'loser') {
-              color = 'volcano';
-            }
-            return (
-              <Tag color={color} key={tag}>
-                {tag.toUpperCase()}
-              </Tag>
-            );
-          })}
-        </>
-      ),
-    },
-    {
-      title: '状态',
-      key: 'action',
-      render: (_, record) => (
-        <Space size="middle">
-          <a>已支付</a>
-        </Space>
-      ),
-    },
-    {
-      title: '操作',
-      key: 'del',
-      render: (_, record) => (
-        <Space size="middle">
-          <a>删除</a>
-        </Space>
-      ),
-    },
-  ];
-  const data = [
-    {
-      key: '1',
-      orderId: '3423sfaf32h2h42gcb94823ciodwie93jjks',
-      create_time: "2025-7-37 16:31",
-      type: '论文查重',
-      tags: ['￥23.31'],
-    },
-  ];
-  const handleOrder = () => {
-    Modal.confirm({
-      title:"我的订单",
-      icon: null,
-      width: 800,
-      closable: true,
-      content:(<>
-        <Table 
-          columns={columns}
-          dataSource={data}
-        />
-      </>),
-      footer:null,
+  const [form] = Form.useForm();
+  const [isModalVisible, setIsModalVisible] = useState(false); 
+  const [spinning, setSpinning] = useState(false);
+  const handleUpdatePwd = async (values) => {
+    try {
+      const obj = {
+        email:values.email,
+        oldPwd:values.oldPwd,
+        newPwd:values.newPwd,
+      };
+      setSpinning(true);
+      const response = await authApi.updatePwdUser(obj);
+      if(response && response.code === 200){
+        setIsModalVisible(false);
+        message.success(response.msg || t('msg.success'));
+        message.success(t("login.tip"));
+        setShow(true);
+        setIsLoggedIn(false);
+      }else{
+        message.warning(response.msg || t('msg.error'));
+      }
+    } catch (error) {
+      console.error(error);
+      message.error(t('msg.error'));
+    } finally{
+      setSpinning(false);
+    }
+  };
+  const updatePwdUser = () => {
+    form.setFieldsValue({
+      email: userInfo?.email || "",
+      oldPwd: "",
+      newPwd: "",
+      confirmPassword: ""
     });
-  }
+    setIsModalVisible(true);
+  };
+  const handleCancel = () => {
+    setIsModalVisible(false);
+  };
   return (
     <div className="page-content">
-      <Flex justify="center">
-        <Row className="mg-home-center">
-          <Col span={24}>
-            <Alert
-              banner
-              message={
-                <div className="marquee-container">
-                  <div className="marquee-content">
-                    重要通知：个人中心功能升级，新增账户安全设置和隐私管理功能
-                    —— 悬停可暂停滚动 | 近期系统维护时间：2025年6月1日
-                    00:00-02:00
-                  </div>
-                </div>
-              }
-            />
-          </Col>
-        </Row>
-      </Flex>
-
       <Flex justify="center" style={{ marginBottom: 32 }}>
         <Row
           className="mg-home-center"
@@ -175,64 +130,160 @@ export default function Personal() {
                     height: 100,
                   }}
                 />
-                <div>
+                <Space direction="vertical">
                   <Title level={3} style={{ margin: 0 }}>
-                    {t('personal.user')}
+                    {userInfo.username}
                   </Title>
-                  <Text type="secondary">ID: 20250526</Text>
+                  <Text type="secondary">Email: {userInfo.email}</Text>
                   <div style={{ marginTop: 8 }}>
-                    <Button  type="text" >
-                      {t('personal.modify_profile')}
-                    </Button>
+                    <Button type="text" onClick={updatePwdUser}>{t('updataPwd')}</Button>
                   </div>
-                </div>
+                </Space>
               </Flex>
             </div>
           </Col>
         </Row>
       </Flex>
-
       {/* 常用功能 */}
       <Flex justify="center">
         <Row className="mg-home-center">
           <Col span={24}>
             <Title level={3} style={{ marginBottom: 24 }}>
-            {t('personal.frequently_used')}
+              {t("personal.frequently_used")}
             </Title>
-            <Flex wrap="wrap" gap={24} justify="space-evenly" style={{ padding: "10px" }}>
+            <Flex
+              wrap="wrap"
+              gap={24}
+              justify="space-evenly"
+              style={{ padding: "10px" }}
+            >
               <Link to={"/personal/scan"}>
                 <FunctionCard
                   icon={SearchOutlined}
-                  title="查重"
-                  desc={t('personal.submit_function')}
+                  title={t('check_mine')}
+                  desc={t("personal.submit_function")}
                 />
               </Link>
               <Link to={"/personal/history"}>
                 <FunctionCard
                   icon={TagOutlined}
-                  title={t('header.history')}
-                  desc={t('personal.view_history')}
+                  title={t("header.history")}
+                  desc={t("personal.view_history")}
                 />
               </Link>
-              <Link onClick={handleOrder}>
-                <FunctionCard
-                  icon={ShoppingCartOutlined}
-                  title={t('personal.my_orders')}
-                  desc={t('personal.view_services')}
-                />
-              </Link>
-              <a onClick={()=>{message.warning('账号安全')}}>
+              <a onClick={updatePwdUser}>
                 <FunctionCard
                   icon={LockOutlined}
-                  title={t('personal.account_security')}
-                  desc={t('personal.security_management')}
+                  title={t('updataPwd')}
+                  desc={t('updataUsPwd')}
                 />
               </a>
             </Flex>
           </Col>
         </Row>
       </Flex>
+      
+      <Modal
+        open={isModalVisible}
+        width={500}
+        icon={null}
+        closable={true}
+        footer={null}
+        onCancel={handleCancel}
+      >
+        <Flex vertical gap="large">
+          <HeaderModal />
+          <Form
+            form={form}
+            layout="vertical"
+            onFinish={handleUpdatePwd}
+            autoComplete="off"
+          >
+            <Form.Item
+              name="email"
+              label={t("login.email")}
+              rules={[
+                {
+                  required: true,
+                  type: "email",
+                  message: t("login.ple_email"),
+                },
+              ]}
+            >
+              <Input
+                prefix={<MailOutlined />}
+                placeholder={t("login.ple_email")}
+              />
+            </Form.Item>
+            <Form.Item
+              name="oldPwd"
+              label={t("login.oldPwd")}
+              rules={[{ required: true, message: t("login.ple_oldPwd") }]}
+            >
+              <Input.Password
+                prefix={<LockOutlined />}
+                placeholder={t("login.ple_oldPwd")}
+              />
+            </Form.Item>
+            <Form.Item
+              name="newPwd"
+              label={t("login.newPwd")}
+              rules={[{ required: true, message: t("login.ple_newPwd") }]}
+            >
+              <Input.Password
+                prefix={<LockOutlined />}
+                placeholder={t("login.ple_newPwd")}
+              />
+            </Form.Item>
+            <Form.Item
+              name="confirmPassword"
+              label={t("login.password_again")}
+              dependencies={["newPwd"]}
+              rules={[
+                { 
+                  required: true, 
+                  message: t("login.password_again") 
+                },
+                {
+                  validator: (rule, value) => {
+                    const password = form.getFieldValue('newPwd');
+                    if (value && password && value !== password) {
+                      return Promise.reject(new Error(t("login.inconsistent")));
+                    }
+                    return Promise.resolve();
+                  }
+                }
+              ]}
+            >
+              <Input.Password
+                prefix={<LockOutlined />}
+                placeholder={t("login.ple_password")}
+              />
+            </Form.Item>
+            <Form.Item>
+              <Flex gap="large">
+                <Button
+                  block
+                  type="primary"
+                  className="mg-btn-login"
+                  htmlType="submit"
+                >
+                  {t("login.confirm")}
+                </Button>
+                <Button block className="mg-btn-login" onClick={handleCancel}>
+                {t("login.cancel")}
+                </Button>
+              </Flex>
+            </Form.Item>
+          </Form>
+        </Flex>
+      </Modal>
+      <Spin spinning={spinning} fullscreen />
+      <LoginModal
+        visible={show}
+        setShow={setShow}
+        onCancel={() => setShow(false)}
+      />
     </div>
   );
 }
-    

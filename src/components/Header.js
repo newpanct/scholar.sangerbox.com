@@ -10,6 +10,7 @@ import {
   Form,
   Input,
   message,
+  Spin
 } from "antd";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
@@ -22,8 +23,10 @@ import { useTranslation } from "react-i18next";
 import logo from "../assets/SangerboxLogo.png";
 import LoginModal from "../views/Login";
 import { useAuth } from "../context/AuthContext";
+import authApi from "../api/auth";
 
 const Header = ({ currentLng, handleLanguageChange }) => {
+  const [spinning, setSpinning] = useState(false);
   const [show, setShow] = useState(false);
   const { isLoggedIn ,setIsLoggedIn} = useAuth(); // 获取全局登录状态
   const { t } = useTranslation();
@@ -124,11 +127,23 @@ const Header = ({ currentLng, handleLanguageChange }) => {
     },
   };
 
-  const handleLogout = async (value) => {
-    localStorage.removeItem("userInfo");
-    setIsLoggedIn(false);
-    message.success(t("msg.logout_success"));
-    navigate('/');
+  const handleLogout = async () => {
+    try {
+      setSpinning(true);
+      const response = await authApi.loginout();
+      if(response.code === 200){
+        message.success(t("msg.logout_success"));
+        navigate('/');
+        setIsLoggedIn(false);
+      }else{
+        message.warning(response.msg || t('msg.error'));
+      }
+    } catch (error) {
+      console.error(error);
+      message.error(t('msg.error'));
+    } finally{
+      setSpinning(false);
+    }
   };
 
   const personalProps = {
@@ -234,14 +249,14 @@ const Header = ({ currentLng, handleLanguageChange }) => {
                     </Space>
                   </Typography.Link>
                 </Dropdown>
-                <Dropdown {...resourcesProps}>
+                {/* <Dropdown {...resourcesProps}>
                   <Typography.Link className="nav-link">
                     <Space>
                       {t("header.resources")}
                       <CaretDownOutlined />
                     </Space>
                   </Typography.Link>
-                </Dropdown>
+                </Dropdown> */}
               </Space>
             </Col>
 
@@ -260,20 +275,21 @@ const Header = ({ currentLng, handleLanguageChange }) => {
                 </Typography.Link>
               </Dropdown>
 
-                <Link
+                {/* <Link
                   className={`${
                     currentPath === "/contact" ? "mg-active" : "mg-primary"
                   }`}
                   to="/contact"
                 >
                   {t("header.contact")}
-                </Link>
+                </Link> */}
                 
                 <Link
                   to="/personal/scan"
                 >
                   {t("header.scan")}
                 </Link>
+                
                 <Dropdown {...langProps}>
                   <Link type="text">
                     <Space>
@@ -303,6 +319,7 @@ const Header = ({ currentLng, handleLanguageChange }) => {
         setShow={setShow}
         onCancel={() => setShow(false)}
       />
+      <Spin spinning={spinning} fullscreen />
     </>
   );
 };

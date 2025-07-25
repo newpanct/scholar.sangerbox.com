@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import {
   Form,
   Upload,
@@ -8,6 +8,8 @@ import {
   Radio,
   Card,
   Flex,
+  Col,
+  Row,
   message,
 } from "antd";
 import {
@@ -22,16 +24,37 @@ import TemporaryModal from "./TemporaryModal";
 import sangerbox from "../assets/SangerboxLogo.png";
 import iThenticate from "../assets/home/iThenticate.png";
 import imagetwin from "../assets/login.svg";
+import scanApi from "../api/scan";
+import CodeModal from "../components/CodeModal";
 const { Dragger } = Upload;
 export default function ImgsScan() {
   const { t } = useTranslation();
-  const { isLoggedIn } = useAuth(); // 获取全局登录状态
   const [form] = Form.useForm();
   const [fileList, setFileList] = useState([]);
+  const [file, setFile] = useState(null);
   const [imgs, setImgs] = useState([]);
   const [showLoginModal, setShowLoginModal] = useState(false);
-  const [selectedType, setSelectedType] = useState(1); // 单选框
+  const [selectedType, setSelectedType] = useState(1); // 单选框 文件 或图片
   const [show, setShow] = useState(false); //未登录
+  const [showCodeModal, setShowCodeModal] = useState(false);
+  const [codeInfo, setCodeInfo] = useState({});
+
+  // 组件挂载时检查并设置默认邮箱
+  useEffect(() => {
+    try {
+      const userInfoStr = localStorage.getItem('userInfo');
+      if (userInfoStr) {
+        const userInfo = JSON.parse(userInfoStr);
+        // 若存在邮箱信息，设置到表单
+        if (userInfo?.email) {
+          form.setFieldsValue({ email: userInfo.email });
+        }
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  }, [form]); // 依赖form实例
+
   // 优化文件验证逻辑
   const validateFile = (file) => {
     const allowedExts = ["pdf", "docx"];
@@ -40,27 +63,30 @@ export default function ImgsScan() {
       message.error(`不支持的文件格式: ${ext}，仅支持pdf、docx`);
       return false;
     }
-    if (file.size > 10 * 1024 * 1024) {
-      // 10MB限制
-      message.error(`文件大小超过限制，最大支持10MB`);
+    if (file.size > 30 * 1024 * 1024) {
+      // size限制
+      message.error(`文件大小超过限制，最大支持30MB`);
       return false;
     }
     return true;
   };
   const uploadProps = {
-    name: "files",
+    name: "file",
     maxCount: 1,
     accept: ".pdf,.docx",
     showUploadList: false,
-    beforeUpload: (file) => {
-      setFileList([file]);
+    beforeUpload: (newFile) => {
+      if (!validateFile(newFile)) return false;
+      setFile(newFile);
+      form.setFieldsValue({ file: newFile })
+      message.success(`${t("msg.file")} -- ${newFile.name}`);
       return false;
     },
-    onRemove: (file) => {
-      handleFileRemove(file);
+    onRemove: () => {
+      handleFileRemove();
       return true;
     },
-    fileList,
+    fileList: file ? [file] : [],
   };
   const handleChange = (info) => {
     const { fileList: newFileList } = info;
@@ -74,19 +100,21 @@ export default function ImgsScan() {
           )
       ),
     ];
-    setImgs(
-      mergedList.map((f) => ({
-        ...f,
-        status: "done", // 强制显示为完成状态（非上传中）
-      }))
-    );
+    const newList = 
+    mergedList.map((f) => ({
+      ...f,
+      status: "done", // 强制显示为完成状态（非上传中）
+    }))
+    const fileArray = newList.map(item => item.originFileObj);
+    setImgs(newList);
   };
-  const handleFileRemove = (file) => {
-    setFileList((prev) => prev.filter((f) => f.uid !== file.uid));
-    message.success(`已删除文档：${file.name}`);
+  const handleFileRemove = () => {
+    if (file) {
+      message.success(`已删除：${file.name}`);
+      setFile(null);
+      form.setFieldsValue({ file: null });
+    }
   };
-
-  // 删除文件处理
   const handleRemove = (file) => {
     setImgs((prev) => prev.filter((f) => f.uid !== file.uid));
     message.success(`已删除图片：${file.name}`);
@@ -110,24 +138,65 @@ export default function ImgsScan() {
       <UploadOutlined className="text-lg" />
     </div>
   );
-  const onFinish = (value) => {
-    console.log("img-value", value);
-    if (!isLoggedIn) {
-      // 使用全局状态判断
-      // setShowLoginModal(true); 作废
-      setShow(true);
-      message.warning("请先登录");
+
+  const onFinish = async (values) => {
+    if (selectedType === 1 && !file) {
+      message.warning("请选择文件");
       return;
     }
-    message.success("Submit success!");
-  };
-  const onFinishFailed = () => {
-    message.error("Submit failed!");
+    if (selectedType === 2 && (!imgs || imgs.length < 2)) {
+      message.warning("请至少选择两张图片");
+      return;
+    }
+    let fileType;
+    if(selectedType === 1){
+      const suffix = file.name.split('.').pop().toLowerCase();
+      fileType = suffix;
+    }else if (selectedType === 2){
+      fileType = "images";
+    }
+
+    try {
+      const obj = {
+        fileType:fileType,
+        title:values.title,
+        email:values.email,
+        authorFirst:values.first,
+        authorLast:values.last,
+        imgfiles: selectedType === 2 ? imgs: null,
+        file: selectedType === 1 ? file: null,
+        code:null,
+      }
+      setCodeInfo(obj);
+      const status = await isEmail(values.email);
+      if(status){
+        setShowCodeModal(true);
+      }else{
+        setShow(true);
+      }
+    } catch (error) {
+      console.error(error);
+    }
   };
 
+  // 用户是否注册
+  const isEmail = async (email) => {
+    try {
+      const response = await scanApi.isEmail(email);
+      if (response && response.code === 200) {
+        return true;
+      } else {
+        return false;
+      }
+    } catch (error) {
+      message.error(t('msg.error'));
+      console.error(error);
+      return false;
+    }
+  };
   const handleReset = () => {
     message.success("重置");
-    setFileList([]);
+    setFile(null);
     setImgs([]);
     form.resetFields();
   };
@@ -145,18 +214,62 @@ export default function ImgsScan() {
       />
       <Card style={{ width: "100%", flex: "1", marginBottom: "10px" }}>
         <div className="dom-img">
-          <img alt="iThenticate" style={{ width: 260 }} src={imagetwin} />
-          <img alt="iThenticate" style={{ width: 260 }} src={sangerbox} />
+          <img alt="imagetwin" style={{ width: 260 }} src={imagetwin} />
+          <img alt="sangerbox" style={{ width: 260 }} src={sangerbox} />
         </div>
-        <p>{t("iThenticate_home")}</p>
+        <p>{t("imagetwin_sangerbox")}</p>
       </Card>
       <Form
         form={form}
         layout="vertical"
         onFinish={onFinish}
-        onFinishFailed={onFinishFailed}
+        // onFinishFailed={onFinishFailed}
         autoComplete="off"
       >
+      <Row justify="space-between">
+        <Col span={11}>
+          <Form.Item
+            name="last"
+            label={t('personal.surname')}
+            rules={[{ required: true, message: t('personal.input_surname_hint') }]}
+            style={{ marginBottom: "10px" }}
+          >
+            <Input placeholder={t('personal.input_surname_hint')} />
+          </Form.Item>
+        </Col>
+        <Col span={11}>
+          <Form.Item
+            name="first"
+            label={t('personal.given_name')}
+            rules={[{ required: true, message: t('personal.input_given_name_hint') }]}
+            style={{ marginBottom: "10px" }}
+          >
+            <Input placeholder={t('personal.input_given_name_hint')} />
+          </Form.Item>
+        </Col>
+      </Row>
+      <Row justify="space-between">
+        <Col span={11}>
+          <Form.Item
+            name="email"
+            label={t("login.email")}
+            rules={[{ required: true,type: 'email', message: t('login.ple_email') }]}
+            style={{ marginBottom: "10px" }}
+          >
+            <Input placeholder={t('login.ple_email')} />
+          </Form.Item>
+        </Col>
+        <Col span={11}>
+          <Form.Item
+            name="title"
+            label={t('personal.title')}
+            rules={[{ required: true, message: t('personal.input_title_hint') }]}
+            style={{ marginBottom: "10px" }}
+          >
+            <Input placeholder={t('personal.input_title_hint')} />
+          </Form.Item>
+        </Col>
+      </Row>
         <Radio.Group
           name="radiogroup"
           defaultValue={1}
@@ -170,58 +283,53 @@ export default function ImgsScan() {
         {/* 文档上传 */}
         {selectedType === 1 && (
           <Form.Item
-            // name="upload"
+            name="file"
             label={t("personal.upload_document")}
             rules={[
               { required: true, message: t("personal.select_file_hint") },
             ]}
           >
-            <div>
-              {/* 自定义文件列表展示 */}
-              <div>
-                {fileList.map((file) => (
-                  <div key={file.uid}>
-                    <div className="mg-upload-list">
-                      <span
-                        style={{
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                          whiteSpace: "nowrap",
-                        }}
-                      >
-                        {file.name}
-                      </span>
-                      <Button
-                        type="text"
-                        icon={<DeleteOutlined />}
-                        onClick={() => handleFileRemove(file)}
-                        style={{
-                          marginRight: "5px",
-                          color: "#ff4d4f",
-                          transition: "color 0.3s ease",
-                        }}
-                      />
-                    </div>
+                {file && (
+                  <div className="mg-upload-list">
+                    <span
+                      style={{
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      {file.name}
+                    </span>
+                    <Button
+                      type="text"
+                      icon={<DeleteOutlined />}
+                      onClick={handleFileRemove}
+                      style={{
+                        marginRight: "5px",
+                        color: "#ff4d4f",
+                        transition: "color 0.3s ease",
+                      }}
+                    />
                   </div>
-                ))}
-              </div>
-              <Dragger {...uploadProps}>
-                <p className="ant-upload-drag-icon">
-                  <InboxOutlined />
-                </p>
-                <p className="ant-upload-text" style={{ fontSize: "16px" }}>
-                  {t("personal.upload_hint")}
-                </p>
-                <p
-                  className="ant-upload-hint"
-                  style={{ color: "#666", marginTop: "8px" }}
-                >
-                  {t("pricing.limits_paper")}
-                  <br />
-                  {t("personal.file_restriction_3")}
-                </p>
-              </Dragger>
-            </div>
+                )}
+                {!file && (
+                <Dragger {...uploadProps}>
+                  <p className="ant-upload-drag-icon">
+                    <InboxOutlined />
+                  </p>
+                  <p className="ant-upload-text" style={{ fontSize: "16px" }}>
+                    {t("personal.upload_hint")}
+                  </p>
+                  <p
+                    className="ant-upload-hint"
+                    style={{ color: "#666", marginTop: "8px" }}
+                  >
+                    {t("pricing.limits_paper")}
+                    <br />
+                    {t("personal.file_restriction_3")}
+                  </p>
+                </Dragger>
+                )}
           </Form.Item>
         )}
 
@@ -265,6 +373,7 @@ export default function ImgsScan() {
               <div className="mg-upload">
                 <Upload
                   multiple // 支持多选
+                  maxCount={25}
                   fileList={imgs} // 受控文件列表
                   onChange={handleChange}
                   beforeUpload={() => false} // 禁用自动上传（仅本地展示）
@@ -279,7 +388,6 @@ export default function ImgsScan() {
                   </Button>
                 </Upload>
               </div>
-              {t("pricing.limits_imgs")}
             </div>
           </Form.Item>
         )}
@@ -295,7 +403,15 @@ export default function ImgsScan() {
           </Space>
         </Form.Item>
       </Form>
-      <TemporaryModal show={show} setShow={setShow} />
+      <TemporaryModal show={show} setShow={setShow} 
+        fileInfo={codeInfo}
+        type="imgs"/>
+      <CodeModal 
+        open={showCodeModal} 
+        onCancel={() => setShowCodeModal(false)} 
+        codeInfo={codeInfo}
+        type="imgs"
+      />
     </>
   );
 }

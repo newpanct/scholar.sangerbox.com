@@ -16,7 +16,7 @@ export default function History() {
         children: (
           <>
             <div style={{ width: "1240px"}}>
-              <TableLayout props="txt"/>
+              <TableLayout props="ith"/>
             </div>
           </>
         ),
@@ -28,7 +28,7 @@ export default function History() {
         children: (
           <>
             <div style={{ width: "1240px"}}>
-              <TableLayout props="img"/>
+              <TableLayout props="iw"/>
             </div>
           </>
         ),

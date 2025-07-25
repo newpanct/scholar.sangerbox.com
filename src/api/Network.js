@@ -1,15 +1,17 @@
 import axios from "axios";
 import { message } from "antd";
 const baseUrl = "http://218.108.182.182:9000";
-const devUrl = "";
-const API_URL = baseUrl;
+const testUrl = "http://api.sangerbox.com/mysci";
+const devUrl = "http://192.168.4.166:9126";
+// const API_URL = baseUrl;
+const API_URL = testUrl;
 
 // 创建axios实例时设置基础配置
 const api = axios.create({
     baseURL: API_URL,
     headers: { "Content-Type": "multipart/form-data" },
     // withCredentials: true, 
-    timeout: 10000 // 超时设置
+    // timeout: 10000, 
 });
 
 // 取消请求的控制器
@@ -19,18 +21,13 @@ let cancel;
 // 请求拦截器：处理认证信息、请求头动态更新
 api.interceptors.request.use(
     (config) => {
-        // 服务端渲染（SSR）环境判断
         const isBrowser = typeof window !== 'undefined';
-
-        // 动态获取最新token（每次请求前都会获取）
         if (isBrowser) {
             const authToken = localStorage.getItem('auth');
             if (authToken) {
                 config.headers.Authorization = `${authToken}`;
             }
         }
-
-        // 添加取消请求的配置
         config.cancelToken = new CancelToken(function executor(c) {
             cancel = c;
         });
@@ -47,7 +44,15 @@ api.interceptors.request.use(
 // 响应拦截器：处理通用响应逻辑
 api.interceptors.response.use(
     (response) => {
-        return response.data;
+        // console.log("code",response);
+        if(response.data.code === 401){
+            message.error(response.data.msg || '登录过期');
+        }else if (response.data.code === 403){
+            message.error(response.data.msg || '没有权限');
+        }else if (response.data.code >= 500){
+            message.error(response.data.msg || '请联系管理员');
+        }
+        return response;
     },
     (error) => {
         if (axios.isCancel(error)) {
@@ -55,7 +60,7 @@ api.interceptors.response.use(
         } else {
             const { status } = error.response || {};
             console.log('状态码', status);
-            console.log('error', error);
+            console.error('error', error);
             if (status === 401) {
                 message.error('登录过期');
                 console.warn('认证失效，即将跳转登录页');

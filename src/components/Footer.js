@@ -60,9 +60,9 @@ const Footer = () => {
               <Col md={6}>
                 <Space direction="vertical">
                   <div>{t("header.resources")}</div>
-                  <Link className="footer-link" to={"/about"}>
+                  {/* <Link className="footer-link" to={"/about"}>
                     {t("header.about")}
-                  </Link>
+                  </Link> */}
                   <Link className="footer-link" to={"/personal/history"}>
                     {t("header.history")}
                   </Link>
@@ -71,9 +71,9 @@ const Footer = () => {
               <Col md={6}>
                 <Space direction="vertical">
                   <div>{t("header.company")}</div>
-                  <Link className="footer-link" to={"/contact"}>
+                  {/* <Link className="footer-link" to={"/contact"}>
                     {t("header.contact")}
-                  </Link>
+                  </Link> */}
                   <Link className="footer-link" to={"/"}>
                     {t("header.address")}
                   </Link>
@@ -87,7 +87,7 @@ const Footer = () => {
         </Row>
         <Space align="center" style={{marginTop:"10px"}}>
           <Space style={{ fontSize: "12px", display: 'flex', alignItems: 'center' }}>
-            备案号©杭州xxx有限公司
+          版权所有：Copyright © 2017 - 2021 杭州慕谷科技有限公司 <a href="https://beian.miit.gov.cn/" target="_blank">SangerBox研发部浙ICP备18023291号</a>
           </Space>
         </Space>
       </div>

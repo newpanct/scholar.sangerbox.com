@@ -129,11 +129,11 @@ const AppContent = () => {
                     <Route path="/publishers" element={<Publishers />} />
                     <Route path="/researchers" element={<Researchers />} />
                     <Route path="/institutions" element={<Institutions />} />
-                    <Route path="/about" element={<About />} />
-                    <Route path="/manual" element={<Manual />} />
+                    {/* <Route path="/about" element={<About />} />
+                    <Route path="/manual" element={<Manual />} /> */}
                     <Route path="/pricing/img" element={<ImgPricing />} />
                     <Route path="/pricing/thesis" element={<ThesisPricing />} />
-                    <Route path="/contact" element={<Contact />} />
+                    {/* <Route path="/contact" element={<Contact />} /> */}
                     <Route path="/personal/scan" element={<Scan />} />
                     {/* 要授权 */}
                     <Route path="/personal/history" element={<PrivateRoute onLoginRequired={setShowLoginModal}><History /></PrivateRoute>} />

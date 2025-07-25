@@ -7,6 +7,7 @@ import {
   Col,
   Typography,
   Modal,
+  Spin,
   message,
 } from "antd";
 import { Link, useNavigate,useLocation  } from "react-router-dom";
@@ -15,19 +16,33 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/AuthContext";
 import LoginModal from "../views/Login";
 import logo from "../assets/SangerboxLogo.png";
+import authApi from "../api/auth";
 
 const PersonalHeader = ({ currentLng, handleLanguageChange }) => {
+  const [spinning, setSpinning] = useState(false);
   const [show, setShow] = useState();
   const { isLoggedIn,setIsLoggedIn } = useAuth(); // 获取全局登录状态
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const currentPath = location.pathname;
-  const handleLogout = () => {
-    localStorage.setItem('userInfo','');
-    setIsLoggedIn(false);
-    message.success(t('msg.logout_success'));
-    navigate('/');
+  const handleLogout = async () => {
+    try {
+      setSpinning(true);
+      const response = await authApi.loginout();
+      if(response.code === 200){
+        message.success(t('msg.logout_success'));
+        navigate('/');
+        setIsLoggedIn(false);
+      }else{
+        message.warning(response.msg || t('msg.error'));
+      }
+    } catch (error) {
+      message.error(t('msg.error'));
+      console.error(error);
+    } finally{
+      setSpinning(false);
+    }
   }
 
   const langProps = {
@@ -109,7 +124,6 @@ const PersonalHeader = ({ currentLng, handleLanguageChange }) => {
               {/* 提交按钮 */}
                 <Link to="/personal/scan"
                 className={`${currentPath === '/personal/scan' ? 'mg-active' : 'mg-primary'}`}>{t('header.scan')}</Link>
-
               {/* 历史记录按钮 */}
                 <Link to="/personal/history"
                 className={`${currentPath === '/personal/history' ? 'mg-active' : 'mg-primary'}`}>{t('header.history')}</Link>
@@ -147,6 +161,7 @@ const PersonalHeader = ({ currentLng, handleLanguageChange }) => {
         setShow={setShow}
         onCancel={() => setShow(false)}
       />
+      <Spin spinning={spinning} fullscreen />
     </>
   );
 };

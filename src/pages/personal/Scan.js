@@ -18,23 +18,18 @@ import step3 from "../../assets/iThenticate/step3.avif";
 import step4 from "../../assets/iThenticate/step4.avif";
 import step5 from "../../assets/iThenticate/step5.avif";
 import "../../css/scan.css";
-
 const { Meta } = Card;
-
 export default function Scan() {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
-  // const [searchParams] = useSearchParams();
   const initialTab = searchParams.get('tab') || '1';
   const [activeTab, setActiveTab] = React.useState(initialTab);
   // 根据URL参数初始化showCards
   const [showCards, setShowCards] = React.useState(!searchParams.has('tab'));
-
   const handleCardClick = (tabKey) => {
     setActiveTab(tabKey);
     setShowCards(false);
   };
-
   // 折叠内容
   const items = [
     {
@@ -54,7 +49,6 @@ export default function Scan() {
       </>,
     },
   ];
-
   // 返回按钮处理函数
   const handleGoBack = () => {
     setShowCards(true);
@@ -63,7 +57,6 @@ export default function Scan() {
     params.delete('tab');
     window.history.replaceState({}, '', `?${params.toString()}`);
   };
-
   const OperationsSlot = {
     left: <Button className="go-back" type="link"
     onClick={()=>setShowCards(true)}><ArrowLeftOutlined />{t("go_back")}</Button>,
@@ -71,10 +64,8 @@ export default function Scan() {
   // 处理Tab切换事件（更新state和URL）
   const handleTabChange = (newTabKey) => {
     setActiveTab(newTabKey);
-    // 更新URL参数（例如切换到tab=2时，地址栏变为?tab=2）
     setSearchParams({ tab: newTabKey });
   };
-  
   const tabs = [
     {
       key: "1",
@@ -89,7 +80,6 @@ export default function Scan() {
       icon: <PictureOutlined />,
     },
   ];
-
   return (
     <div className="page-content">
       <Flex justify="center" className="mg-w-100">
@@ -99,7 +89,7 @@ export default function Scan() {
         >
           
           {showCards && (
-            <Row gutter={16}>
+            <Row gutter={[16,16]}>
               <Col span={12} style={{ display: "flex" }}>
                 <Card 
                   hoverable
@@ -125,7 +115,7 @@ export default function Scan() {
                 >
                   <div className="dom-img">
                     <img alt="iThenticate" style={{ width: 260 }} src={imagetwin} />
-                    <img alt="iThenticate" style={{ width: 260 }} src={sangerbox} />
+                    <img alt="sangerbox" style={{ width: 260 }} src={sangerbox} />
                   </div>
                   <p style={{fontSize:"30px"}}>
                     {t('imagetwin_sangerbox')}
@@ -135,6 +125,19 @@ export default function Scan() {
                   </Flex>
                 </Card>
               </Col>
+              {/* <Col span={12} style={{ display: "flex" }}>
+                <Card 
+                  hoverable
+                  style={{ width: "100%", flex: "1",padding:"20px" }}
+                >
+                  <div className="dom-img">
+                    {t("artificial")}
+                  </div>
+                  <p style={{fontSize:"30px"}}>
+                    {t("code")}
+                  </p>
+                </Card>
+              </Col> */}
             </Row>
           )}
           

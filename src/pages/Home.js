@@ -4,7 +4,6 @@ import img from '../assets/home/1.webp';
 import thesis from '../assets/home/thesis.png';
 import { useTranslation } from 'react-i18next';
 import FeatureLayout from '../views/FeatureLayout';
-import SolutionLayout from '../views/SolutionLayout';
 import iThenticate from '../assets/home/iThenticate.png';
 import imagetwin from "../assets/login.svg";
 import sangerbox from "../assets/SangerboxLogo.png";
