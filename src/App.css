@@ -35,6 +35,10 @@ header{
 .header a:hover{
   color:  rgb(66,133,244);
 }
+a h1{
+  color:  rgb(66,133,244);
+  margin: 0;
+}
 .header img{
   height: 44px;
   margin-bottom: 6px;

@@ -120,7 +120,7 @@ export default function CodeModal({ open, onCancel, codeInfo, type }) {
       }
     } catch (error) {
       console.error(error);
-      message.error(t('msg.network_error'));
+      // message.error(t('msg.network_error'));
     } finally {
       setLoading(false);
     }

@@ -21,7 +21,8 @@ const Footer = () => {
             alignItems:"center"
           }}>
             <a href="/">
-              <img src={logo} alt="Imagetwin Logo" style={{ height: "44px" }} />
+              {/* <img src={logo} alt="Imagetwin Logo" style={{ height: "44px" }} /> */}
+              <h1>桑格查重平台</h1>
             </a>
           </Col>
           <Col md={20}>

@@ -93,7 +93,7 @@ export default function Pricing() {
           <Space direction='vertical' style={{width:"100%", textAlign: "center",fontSize:"30px" }}>
             <Space>
               <img src={imagetwin} style={{width:"260px"}}/>
-              <img src={sangerbox} style={{width:"260px"}}/>
+              {/* <img src={sangerbox} style={{width:"260px"}}/> */}
             </Space>
           </Space>
         </Col>

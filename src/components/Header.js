@@ -51,12 +51,12 @@ const Header = ({ currentLng, handleLanguageChange }) => {
           align: "center",
           onClick: () => navigate("/imagetwin"),
         },
-        {
-          key: "ai_img_detection",
-          align: "center",
-          label: t("header.product_sanger"),
-          onClick: () => navigate("/check"),
-        },
+        // {
+        //   key: "ai_img_detection",
+        //   align: "center",
+        //   label: t("header.product_sanger"),
+        //   onClick: () => navigate("/check"),
+        // },
       ],
     },
   };
@@ -222,11 +222,12 @@ const Header = ({ currentLng, handleLanguageChange }) => {
             <Col md={4}>
               {/* 响应式列宽 */}
               <a href="/" className="logo-link" alt="logo">
-                <img
+                {/* <img
                   src={logo}
                   alt="sangerbox Logo"
                   style={{ height: "44px" }}
-                />
+                /> */}
+                <h1>桑格查重平台</h1>
               </a>
             </Col>
 

@@ -51,10 +51,11 @@ export default function Home() {
                     <Space className='mg-home-space' direction='vertical' align="start" size="small">
                         <Space>
                             <Image width={260} src={imagetwin} alt='imagetwin' preview={false}/>
-                            <Image width={260} src={sangerbox} alt='sangerbox' preview={false}/>
+                            {/* <Image width={260} src={sangerbox} alt='sangerbox' preview={false}/> */}
                         </Space>
                         <Title level={2}>
-                            Imagetwin & {t('sangerbox')}
+                            Imagetwin 
+                            {/* & {t('sangerbox')} */}
                         </Title>
                         <Paragraph style={{fontSize: "16px" }}>
                         {t('imagetwin_sangerbox')}

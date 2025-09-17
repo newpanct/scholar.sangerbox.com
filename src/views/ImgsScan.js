@@ -215,7 +215,7 @@ export default function ImgsScan() {
       <Card style={{ width: "100%", flex: "1", marginBottom: "10px" }}>
         <div className="dom-img">
           <img alt="imagetwin" style={{ width: 260 }} src={imagetwin} />
-          <img alt="sangerbox" style={{ width: 260 }} src={sangerbox} />
+          {/* <img alt="sangerbox" style={{ width: 260 }} src={sangerbox} /> */}
         </div>
         <p>{t("imagetwin_sangerbox")}</p>
       </Card>

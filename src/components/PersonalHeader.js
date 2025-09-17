@@ -114,7 +114,8 @@ const PersonalHeader = ({ currentLng, handleLanguageChange }) => {
           <Col md={4}>
             {/* 响应式列宽 */}
             <a href="/" className="logo-link">
-              <img src={logo} alt="Imagetwin Logo" style={{ height: "44px" }} />
+              {/* <img src={logo} alt="Imagetwin Logo" style={{ height: "44px" }} /> */}
+              <h1 style={{color:""}}>桑格查重平台</h1>
             </a>
           </Col>
 

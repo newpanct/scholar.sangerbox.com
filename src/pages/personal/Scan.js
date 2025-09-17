@@ -115,7 +115,7 @@ export default function Scan() {
                 >
                   <div className="dom-img">
                     <img alt="iThenticate" style={{ width: 260 }} src={imagetwin} />
-                    <img alt="sangerbox" style={{ width: 260 }} src={sangerbox} />
+                    {/* <img alt="sangerbox" style={{ width: 260 }} src={sangerbox} /> */}
                   </div>
                   <p style={{fontSize:"30px"}}>
                     {t('imagetwin_sangerbox')}
