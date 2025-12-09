@@ -31,7 +31,7 @@ const PricingCard = ({
     </Title>
     <Button className='mg-btn' type="primary"
       onClick={()=>{
-        price !== "￥49"?navigate("/personal/scan?tab=1"):navigate("/personal/scan?tab=2")
+        price !== "￥49"?navigate("/paper"):navigate("/image")
       }}
     >{t('header.get_started')}</Button>
   </Flex>

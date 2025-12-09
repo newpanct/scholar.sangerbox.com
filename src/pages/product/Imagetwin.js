@@ -1,4 +1,4 @@
-import { Typography, Flex, Row, Col, Space, Button, Card, Image } from "antd";
+import { Typography, Flex, Row, Col, Space, Card, Image } from "antd";
 import FeatureLayout from "../../views/FeatureLayout";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -78,7 +78,7 @@ export default function Imagetwin() {
           img: viewImg,
         }}
         onBtnOnClick={() => {
-          navigate("/personal/scan");
+          navigate("/image");
         }}
       />
 
@@ -147,7 +147,7 @@ export default function Imagetwin() {
         </Row>
       </Flex>
 
-      <PartnershipsLayout status="win"/>
+      <PartnershipsLayout status="win" />
     </div>
   );
 }

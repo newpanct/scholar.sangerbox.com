@@ -1,164 +1,242 @@
-import React, { useState, useEffect } from'react';
-import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate, Navigate } from'react-router-dom';
-import './App.css';
-import { message ,ConfigProvider,App } from 'antd';
-import zhCN from 'antd/locale/zh_CN'; // antd 中文语言包
-import enGB from 'antd/locale/en_GB'; // antd 英文语言包
-import { useTranslation } from'react-i18next';
+import React, { useState, useEffect } from "react";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  useLocation,
+  useNavigate,
+  Navigate,
+} from "react-router-dom";
+import "./App.css";
+import { message, ConfigProvider, App } from "antd";
+import zhCN from "antd/locale/zh_CN"; // antd 中文语言包
+import enGB from "antd/locale/en_GB"; // antd 英文语言包
+import { useTranslation } from "react-i18next";
 import { AuthProvider } from "./context/AuthContext";
 
-import Header from './components/Header';
-import PersonalHeader from './components/PersonalHeader';
-import Footer from './components/Footer';
-import BackToTop from './components/BackToTop';
-import HomePage from './pages/Home';
+import Header from "./layouts/Header";
+import PersonalHeader from "./layouts/PersonalHeader";
+import Footer from "./layouts/Footer";
+import BackToTop from "./layouts/BackToTop";
+import HomePage from "./pages/Home";
 
-import Check from './pages/product/Check';
-import IThenticate from './pages/product/IThenticate';
-import Imagetwin from './pages/product/Imagetwin';
+import Check from "./pages/product/Check";
+import IThenticate from "./pages/product/IThenticate";
+import Imagetwin from "./pages/product/Imagetwin";
 
-import Personal from './pages/personal/Personal';
-import History from './pages/personal/History';
-import Scan from './pages/personal/Scan';
-import Contact from './pages/Contact';
+import Personal from "./pages/personal/Personal";
+import History from "./components/History";
+import Scan from "./pages/personal/Scan";
+import Contact from "./pages/Contact";
 // solutions
-import Publishers from './pages/solutions/Publishers';
-import Institutions from './pages/solutions/Institutions';
-import Researchers from './pages/solutions/Researchers';
+import Publishers from "./pages/solutions/Publishers";
+import Institutions from "./pages/solutions/Institutions";
+import Researchers from "./pages/solutions/Researchers";
 // resources
-import About from './pages/resources/About';
-import Manual from './pages/resources/Manual';
+import About from "./pages/resources/About";
+import Manual from "./pages/resources/Manual";
 // prining
-import ImgPricing from './pages/pricing/ImgPricing';
-import ThesisPricing from './pages/pricing/ThesisPricing';
-import LoginModal from './views/Login';
+import ImgPricing from "./pages/pricing/ImgPricing";
+import ThesisPricing from "./pages/pricing/ThesisPricing";
+import LoginModal from "./components/LoginModal";
+// scan
+import ScanHome from "./pages/personal/ScanHome";
+import ImageScan from "./pages/personal/ImageScan";
+import PaperScan from "./pages/personal/PaperScan";
+// history
+import ImageHistory from "./pages/personal/ImageHistory";
+import PaperHistory from "./pages/personal/PaperHistory";
 // 404
-import NotFound from './pages/NotFound';
+import NotFound from "./pages/NotFound";
+import RecordsPage from "./pages/RecordsPage";
 
 const theme = {
   token: {
-    colorPrimary: 'rgb(66,133,244)',
-    colorSuccess: '#52c41a',
-    colorWarning: '#faad14',
-    colorError: '#ff4d4f',
-    colorInfo: '#1677ff',
+    colorPrimary: "rgb(66,133,244)",
+    colorSuccess: "#52c41a",
+    colorWarning: "#faad14",
+    colorError: "#ff4d4f",
+    colorInfo: "#1677ff",
   },
 };
 
 // 受保护路由组件（优化后）
-const PrivateRoute = ({ children , onLoginRequired}) => {
-    const navigate = useNavigate();
-    const userInfo = localStorage.getItem('userInfo');
+const PrivateRoute = ({ children, onLoginRequired }) => {
+  const auth = localStorage.getItem("auth");
 
-    // 将副作用逻辑移到useEffect中
-    useEffect(() => {
-        if (!userInfo) {
-            onLoginRequired(true);
-            message.warning('未登录');
-            // 延迟导航避免同步更新问题（可选优化）
-            // setTimeout(() => navigate(`/`, { replace: true }), 0);
-        }
-    }, [navigate, userInfo]);
+  if (!auth) {
+    onLoginRequired(true);
+    message.warning("未登录，请先登录！");
+    return <Navigate to="/" replace />;
+  }
 
-    // 仅当用户已登录时渲染子组件
-    return userInfo ? children : null;
+  return children;
 };
 
 // 自定义路由信息hook（保持不变）
 const useRouteInfo = () => {
-    const location = useLocation();
-    return { 
-        isPersonalRoute: location.pathname.startsWith('/personal') 
-    };
+  const location = useLocation();
+  return {
+    isPersonalRoute: location.pathname.startsWith("/personal"),
+  };
 };
 
 // 内部组件（保持主体结构，仅调整无关警告部分）
 const AppContent = () => {
-    const { t, i18n } = useTranslation();
-    const [currentLng, setCurrentLng] = useState(i18n.language);
-    const [antdLocale, setAntdLocale] = useState(zhCN); // 新增：antd 语言状态
-    const { isPersonalRoute } = useRouteInfo();
-    const [showLoginModal, setShowLoginModal] = useState(false); 
+  const { t, i18n } = useTranslation();
+  const [currentLng, setCurrentLng] = useState(i18n.language);
+  const [antdLocale, setAntdLocale] = useState(zhCN); // 新增：antd 语言状态
+  const { isPersonalRoute } = useRouteInfo();
+  const [showLoginModal, setShowLoginModal] = useState(false);
 
-    useEffect(() => {
-        const savedLanguage = localStorage.getItem('selectedLanguage') || 'zh';
-        i18n.changeLanguage(savedLanguage);
-        setCurrentLng(savedLanguage);
-        setAntdLocale(savedLanguage === 'zh' ? zhCN : enGB); // 初始化 antd 语言
-    }, [i18n]);
+  useEffect(() => {
+    const savedLanguage = localStorage.getItem("i18nextLng") || "zh";
+    i18n.changeLanguage(savedLanguage);
+    setCurrentLng(savedLanguage);
+    setAntdLocale(savedLanguage === "zh" ? zhCN : enGB);
+  }, [i18n]);
 
-    useEffect(() => {
-        setCurrentLng(i18n.language);
-        setAntdLocale(i18n.language === 'zh' ? zhCN : enGB); // 动态更新 antd 语言
-    }, [i18n.language]);
+  useEffect(() => {
+    setCurrentLng(i18n.language);
+    setAntdLocale(i18n.language === "zh" ? zhCN : enGB); // 动态更新 antd 语言
+  }, [i18n.language]);
 
-    const handleLanguageChange = (lng) => {
-        i18n.changeLanguage(lng);
-        localStorage.setItem('selectedLanguage', lng);
-        message.success(`当前语言: ${lng}`);
-    };
+  const handleLanguageChange = (lng) => {
+    i18n.changeLanguage(lng).then(() => {
+      localStorage.setItem("i18nextLng", lng);
+      const langNameMap = {
+        zh: "中文",
+        en: "English",
+      };
+      
+      message.success(`${i18n.t("msg.Current_language")} ${langNameMap[lng]}`);
+    });
+  };
 
-    return (
-        <ConfigProvider
-        // theme={theme} 
-        locale={antdLocale}>
-        <LoginModal
-            visible={showLoginModal}
-            setShow={setShowLoginModal}
-            onCancel={() => setShowLoginModal(false)} // 关闭弹窗
+  return (
+    <ConfigProvider
+      // theme={theme}
+      locale={antdLocale}
+    >
+      <LoginModal
+        visible={showLoginModal}
+        setShow={setShowLoginModal}
+        onCancel={() => setShowLoginModal(false)}
+      />
+      <div className="App">
+        {/* {isPersonalRoute ? (
+          <PersonalHeader
+            currentLng={currentLng}
+            handleLanguageChange={handleLanguageChange}
           />
-        <div className="App">
-            {isPersonalRoute ? (
-                <PersonalHeader 
-                    currentLng={currentLng} 
-                    handleLanguageChange={handleLanguageChange} 
-                />
-            ) : (
-                <Header 
-                    currentLng={currentLng} 
-                    handleLanguageChange={handleLanguageChange} 
-                />
-            )}
+        ) : (
+          <Header
+            currentLng={currentLng}
+            handleLanguageChange={handleLanguageChange}
+          />
+        )} */}
+        <Header
+          currentLng={currentLng}
+          handleLanguageChange={handleLanguageChange}
+        />
 
-            <main>
-                <Routes>
-                    <Route path="/" element={<HomePage />} />         
-                    <Route path="/iThenticate" element={<IThenticate />} /> 
-                    <Route path="/Imagetwin" element={<Imagetwin />} /> 
-                    <Route path="/check" element={<Check />} /> 
-                    <Route path="/publishers" element={<Publishers />} />
-                    <Route path="/researchers" element={<Researchers />} />
-                    <Route path="/institutions" element={<Institutions />} />
-                    {/* <Route path="/about" element={<About />} />
-                    <Route path="/manual" element={<Manual />} /> */}
-                    <Route path="/pricing/img" element={<ImgPricing />} />
-                    <Route path="/pricing/thesis" element={<ThesisPricing />} />
-                    {/* <Route path="/contact" element={<Contact />} /> */}
-                    <Route path="/personal/scan" element={<Scan />} />
-                    {/* 要授权 */}
-                    <Route path="/personal/history" element={<PrivateRoute onLoginRequired={setShowLoginModal}><History /></PrivateRoute>} />
-                    <Route path="/personal" element={<PrivateRoute onLoginRequired={setShowLoginModal}><Personal /></PrivateRoute>} />
-                    <Route path="*" element={<NotFound />} />
-                </Routes>
-            </main>
+        <main>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/product/iThenticate" element={<IThenticate />} />
+            <Route path="/product/Imagetwin" element={<Imagetwin />} />
+            <Route path="/check" element={<Check />} />
+            <Route path="/solutions/publishers" element={<Publishers />} />
+            <Route path="/solutions/researchers" element={<Researchers />} />
+            <Route path="/solutions/institutions" element={<Institutions />} />
+            <Route path="/records" element={<RecordsPage />} />
+            {/* <Route path="/about" element={<About />} /> */}
+            {/* <Route path="/manual" element={<Manual />} /> */}
+            <Route path="/pricing/img" element={<ImgPricing />} />
+            <Route path="/pricing/thesis" element={<ThesisPricing />} />
+            <Route path="/contact" element={<Contact />} />
+            {/* <Route path="/personal/scan" element={<Scan />} />
+            <Route path="/scan" element={<Scan />} /> */}
+            {/* <Route path="/scan" element={<ScanHome />} /> */}
+            <Route path="/paper" element={<PaperScan />} />
+            <Route path="/image" element={<ImageScan />} />
+            <Route path="*" element={<NotFound />} />
+            {/* 要授权 */}
+            <Route
+              path="/personal/history"
+              element={
+                <PrivateRoute onLoginRequired={setShowLoginModal}>
+                  <History />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/personal"
+              element={
+                <PrivateRoute onLoginRequired={setShowLoginModal}>
+                  <Personal />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/personal/scan"
+              element={
+                <PrivateRoute onLoginRequired={setShowLoginModal}>
+                  <ScanHome />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/personal/scan/paper"
+              element={
+                <PrivateRoute onLoginRequired={setShowLoginModal}>
+                  <PaperScan />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/personal/scan/image"
+              element={
+                <PrivateRoute onLoginRequired={setShowLoginModal}>
+                  <ImageScan />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/personal/history/paper"
+              element={
+                <PrivateRoute onLoginRequired={setShowLoginModal}>
+                  <PaperHistory />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/personal/history/image"
+              element={
+                <PrivateRoute onLoginRequired={setShowLoginModal}>
+                  <ImageHistory />
+                </PrivateRoute>
+              }
+            />
+          </Routes>
+        </main>
 
-            <Footer />
-            <BackToTop />
-        </div>
-
-        </ConfigProvider>
-    );
+        <Footer />
+        <BackToTop />
+      </div>
+    </ConfigProvider>
+  );
 };
 
 // 根组件保持不变
 function AppDom() {
-    return (
-        <Router>
-            <AuthProvider>
-                <AppContent />
-            </AuthProvider>
-        </Router>
-    );
+  return (
+    <Router>
+      <AuthProvider>
+        <AppContent />
+      </AuthProvider>
+    </Router>
+  );
 }
 
 export default AppDom;

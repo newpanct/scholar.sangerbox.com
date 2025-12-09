@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   Button,
@@ -26,12 +26,15 @@ import {
   TagOutlined,
   SearchOutlined,
   MailOutlined,
+  ApiOutlined,
 } from "@ant-design/icons";
-import { useAuth } from "../../context/AuthContext";
 import logo from "../../assets/icon.png";
-import authApi from "../../api/auth";
 import logoLogin from "../../assets/SangerboxLogo.png";
-import LoginModal from "../../views/Login";
+import LoginModal from "../../components/LoginModal";
+import newAuthApi from "../../api/newAuth";
+import BindEmail from "../../components/BindEmail";
+import UnbindEmail from "../../components/UnbindEmail";
+import ResetPwd from "../../components/ResetPwd";
 const { Title, Text } = Typography;
 const HeaderModal = () => {
   return (
@@ -45,6 +48,11 @@ const FunctionCard = ({ icon: Icon, title, desc, onClick }) => (
     hoverable
     style={{
       width: 200,
+      height: 200,
+      display: "flex",
+      flexDirection: "column",
+      justifyContent: "center", // 垂直居中
+      alignItems: "center",
       textAlign: "center",
     }}
     onClick={onClick}
@@ -55,53 +63,82 @@ const FunctionCard = ({ icon: Icon, title, desc, onClick }) => (
         marginBottom: "10px",
       }}
     />
-    <Card.Meta title={title} description={desc} />
+    <Card.Meta
+      title={title}
+      description={<div style={{ minHeight: 40 }}>{desc}</div>}
+    />
   </Card>
 );
 export default function Personal() {
-  const [show, setShow] = useState();// 登录
-  const { isLoggedIn,setIsLoggedIn } = useAuth();
+  const [show, setShow] = useState();
   const userInfo = JSON.parse(localStorage.getItem("userInfo"));
   const { t } = useTranslation();
   const [form] = Form.useForm();
-  const [isModalVisible, setIsModalVisible] = useState(false); 
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [openBindEmail, setOpenBindEmail] = useState(false);
+  const [openUnbindEmail, setOpenUnbindEmail] = useState(false);
   const [spinning, setSpinning] = useState(false);
+  const [openReset, setOpenReset] = useState(false);
+  const navigate = useNavigate();
+  // 修改密码
   const handleUpdatePwd = async (values) => {
     try {
-      const obj = {
-        email:values.email,
-        oldPwd:values.oldPwd,
-        newPwd:values.newPwd,
-      };
       setSpinning(true);
-      const response = await authApi.updatePwdUser(obj);
-      if(response && response.code === 200){
+      const obj = {
+        email: values.email,
+        oldPwd: values.oldPwd,
+        newPwd: values.newPwd,
+        confirmPassword: values.confirmPassword,
+      };
+      const response = await newAuthApi.updatePassword(obj);
+      if (response && response.code === 200) {
         setIsModalVisible(false);
-        message.success(response.msg || t('msg.success'));
-        message.success(t("login.tip"));
-        setShow(true);
-        setIsLoggedIn(false);
-      }else{
-        message.warning(response.msg || t('msg.error'));
+        message.success(
+          response?.message || t("msg.password_changed_successfully")
+        );
+        message.warning(t("msg.please_login_again"));
+        navigate("/");
+        // setShow(true);
+      } else {
+        message.warning(response.message || t("msg.error"));
       }
     } catch (error) {
       console.error(error);
-      message.error(t('msg.error'));
-    } finally{
+      message.error(t("msg.error"));
+    } finally {
       setSpinning(false);
     }
   };
+  // 打开修改密码弹窗
   const updatePwdUser = () => {
+    if (!userInfo.email) {
+      message.warning(t("msg.please_bind_email"));
+      return;
+    }
     form.setFieldsValue({
       email: userInfo?.email || "",
-      oldPwd: "",
-      newPwd: "",
-      confirmPassword: ""
     });
     setIsModalVisible(true);
   };
-  const handleCancel = () => {
-    setIsModalVisible(false);
+  // 绑定还是解绑邮箱
+  const handleBindUnbindEmail = () => {
+    if (userInfo.isBindWechat === 0) {
+      message.warning(t("msg.not_bind"));
+      return;
+    }
+
+    if (userInfo.email) {
+      setOpenUnbindEmail(true);
+    } else {
+      setOpenBindEmail(true);
+    }
+  };
+
+  const toHistory = () => {
+    if (!userInfo?.email) {
+      message.info(t("msg.please_bind"));
+    }
+    navigate("/personal/history");
   };
   return (
     <div className="page-content">
@@ -116,13 +153,15 @@ export default function Personal() {
               style={{
                 background: "#fff",
                 borderRadius: 12,
-                padding: 32,
+                padding: "32px 0",
+                width: "100%",
+                margin: "0",
                 boxShadow: "0 2px 8px rgba(0,0,0,0.05)",
               }}
             >
               <Flex align="center" gap={24}>
                 <Image
-                  src={logo}
+                  src={userInfo?.avatar || logo}
                   alt="username_image"
                   style={{
                     borderRadius: "50%",
@@ -132,11 +171,15 @@ export default function Personal() {
                 />
                 <Space direction="vertical">
                   <Title level={3} style={{ margin: 0 }}>
-                    {userInfo.username}
+                    {userInfo?.username || "User"}
                   </Title>
-                  <Text type="secondary">Email: {userInfo.email}</Text>
+                  <Text type="secondary">
+                    Email: {userInfo?.email || "----"}
+                  </Text>
                   <div style={{ marginTop: 8 }}>
-                    <Button type="text" onClick={updatePwdUser}>{t('updataPwd')}</Button>
+                    <Button type="text" onClick={updatePwdUser}>
+                      {t("updataPwd")}
+                    </Button>
                   </div>
                 </Space>
               </Flex>
@@ -160,36 +203,44 @@ export default function Personal() {
               <Link to={"/personal/scan"}>
                 <FunctionCard
                   icon={SearchOutlined}
-                  title={t('check_mine')}
+                  title={t("plagiarism_check")}
                   desc={t("personal.submit_function")}
                 />
               </Link>
-              <Link to={"/personal/history"}>
+              <a onClick={toHistory}>
                 <FunctionCard
                   icon={TagOutlined}
                   title={t("header.history")}
                   desc={t("personal.view_history")}
                 />
-              </Link>
+              </a>
               <a onClick={updatePwdUser}>
                 <FunctionCard
                   icon={LockOutlined}
-                  title={t('updataPwd')}
-                  desc={t('updataUsPwd')}
+                  title={t("updataPwd")}
+                  desc={t("updataUsPwd")}
+                />
+              </a>
+              <a onClick={handleBindUnbindEmail}>
+                <FunctionCard
+                  icon={ApiOutlined}
+                  title={t("bind_email")}
+                  desc={t("after_bind")}
                 />
               </a>
             </Flex>
           </Col>
         </Row>
       </Flex>
-      
+
+      {/* 修改密码 */}
       <Modal
         open={isModalVisible}
         width={500}
         icon={null}
         closable={true}
         footer={null}
-        onCancel={handleCancel}
+        onCancel={() => setIsModalVisible(false)}
       >
         <Flex vertical gap="large">
           <HeaderModal />
@@ -211,6 +262,7 @@ export default function Personal() {
               ]}
             >
               <Input
+                disabled
                 prefix={<MailOutlined />}
                 placeholder={t("login.ple_email")}
               />
@@ -228,7 +280,10 @@ export default function Personal() {
             <Form.Item
               name="newPwd"
               label={t("login.newPwd")}
-              rules={[{ required: true, message: t("login.ple_newPwd") }]}
+              rules={[
+                { required: true, message: t("login.ple_newPwd") },
+                { min: 6, message: t("login.password_min_6") },
+              ]}
             >
               <Input.Password
                 prefix={<LockOutlined />}
@@ -240,19 +295,19 @@ export default function Personal() {
               label={t("login.password_again")}
               dependencies={["newPwd"]}
               rules={[
-                { 
-                  required: true, 
-                  message: t("login.password_again") 
+                {
+                  required: true,
+                  message: t("login.password_again"),
                 },
                 {
                   validator: (rule, value) => {
-                    const password = form.getFieldValue('newPwd');
+                    const password = form.getFieldValue("newPwd");
                     if (value && password && value !== password) {
                       return Promise.reject(new Error(t("login.inconsistent")));
                     }
                     return Promise.resolve();
-                  }
-                }
+                  },
+                },
               ]}
             >
               <Input.Password
@@ -261,26 +316,59 @@ export default function Personal() {
               />
             </Form.Item>
             <Form.Item>
+              <a
+                onClick={() => {
+                  setIsModalVisible(false);
+                  setOpenReset(true);
+                }}
+              >
+                {t("login.forgot_passward")}
+              </a>
+            </Form.Item>
+            <Form.Item>
               <Flex gap="large">
                 <Button
                   block
                   type="primary"
                   className="mg-btn-login"
                   htmlType="submit"
+                  loading={spinning}
                 >
                   {t("login.confirm")}
                 </Button>
-                <Button block className="mg-btn-login" onClick={handleCancel}>
-                {t("login.cancel")}
+                <Button
+                  block
+                  className="mg-btn-login"
+                  onClick={() => setIsModalVisible(false)}
+                >
+                  {t("login.cancel")}
                 </Button>
               </Flex>
             </Form.Item>
           </Form>
         </Flex>
       </Modal>
-      <Spin spinning={spinning} fullscreen />
+
+      {/* 绑定邮箱 */}
+      <BindEmail open={openBindEmail} onClose={() => setOpenBindEmail(false)} />
+
+      {/* 解绑邮箱 */}
+      <UnbindEmail
+        open={openUnbindEmail}
+        onClose={() => setOpenUnbindEmail(false)}
+      />
+      {/* 重置密码 */}
+      <ResetPwd
+        open={openReset}
+        onClose={() => setOpenReset(false)}
+        onBack={() => {
+          setOpenReset(false);
+          setIsModalVisible(true);
+        }}
+      />
+
       <LoginModal
-        visible={show}
+        show={show}
         setShow={setShow}
         onCancel={() => setShow(false)}
       />

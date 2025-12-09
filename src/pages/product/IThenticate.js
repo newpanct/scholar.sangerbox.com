@@ -1,4 +1,4 @@
-import { Typography,Flex,Row,Col,Space,Button,Image,Card } from 'antd';
+import { Typography,Flex,Row,Col,Space,Image,Card } from 'antd';
 import viewImg from '../../assets/product/view.webp';
 import FeatureLayout from '../../views/FeatureLayout';
 import ViewLayout from '../../views/ViewLayout';
@@ -43,7 +43,7 @@ export default function IThenticate() {
             btnTxt:t('header.get_started'),
             img:viewImg
         }}
-        onBtnOnClick={()=>{navigate('/personal/scan')}}
+        onBtnOnClick={()=>{navigate('/paper')}}
         />
         <Flex justify='center' className='mg-w-100'>
             <Row className='mg-container'>

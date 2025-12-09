@@ -21,8 +21,8 @@ const Footer = () => {
             alignItems:"center"
           }}>
             <a href="/">
-              {/* <img src={logo} alt="Imagetwin Logo" style={{ height: "44px" }} /> */}
-              <h1>桑格查重平台</h1>
+              <img src={logo} alt="Imagetwin Logo" style={{ height: "44px" }} />
+              {/* <h1>桑格查重平台</h1> */}
             </a>
           </Col>
           <Col md={20}>
@@ -30,16 +30,16 @@ const Footer = () => {
               <Col md={6}>
                 <Space direction="vertical">
                   <div>{t("header.product")}</div>
-                  <Link className="footer-link" to={"/iThenticate"}>
+                  <Link className="footer-link" to={"/product/iThenticate"}>
                     {t("header.product_iThenticate")}
                   </Link>
-                  <Link className="footer-link" to={"/imagetwin"}>
+                  <Link className="footer-link" to={"/product/imagetwin"}>
                     {t("header.product_imagetwin")}
                   </Link>
-                  <Link className="footer-link" to={"/check"}>
+                  {/* <Link className="footer-link" to={"/check"}>
                     {t("header.product_sanger")}
-                  </Link>
-                  <Link className="footer-link" to={"/pricing"}>
+                  </Link> */}
+                  <Link className="footer-link" to={"/pricing/thesis"}>
                     {t("header.pricing")}
                   </Link>
                 </Space>
@@ -47,13 +47,13 @@ const Footer = () => {
               <Col md={6}>
                 <Space direction="vertical">
                   <div>{t("header.solutions")}</div>
-                  <Link className="footer-link" to={"/institutions"}>
+                  <Link className="footer-link" to={"/solutions/institutions"}>
                     {t("header.solutions_institutions")}
                   </Link>
-                  <Link className="footer-link" to={"/publishers"}>
+                  <Link className="footer-link" to={"/solutions/publishers"}>
                     {t("header.solution_publishers")}
                   </Link>
-                  <Link className="footer-link" to={"/researchers"}>
+                  <Link className="footer-link" to={"/solutions/researchers"}>
                     {t("header.solutions_researchers")}
                   </Link>
                 </Space>
@@ -64,7 +64,9 @@ const Footer = () => {
                   {/* <Link className="footer-link" to={"/about"}>
                     {t("header.about")}
                   </Link> */}
-                  <Link className="footer-link" to={"/personal/history"}>
+                  <Link className="footer-link" to={`${
+                    localStorage.getItem("auth")?"/personal/history":"records"
+                  }`}>
                     {t("header.history")}
                   </Link>
                 </Space>
@@ -72,15 +74,15 @@ const Footer = () => {
               <Col md={6}>
                 <Space direction="vertical">
                   <div>{t("header.company")}</div>
-                  {/* <Link className="footer-link" to={"/contact"}>
+                  <Link className="footer-link" to={"/contact"}>
                     {t("header.contact")}
-                  </Link> */}
-                  <Link className="footer-link" to={"/"}>
+                  </Link>
+                  {/* <Link className="footer-link" to={"/"}>
                     {t("header.address")}
                   </Link>
                   <Link className="footer-link" to={"/"}>
                     {t("header.other")}
-                  </Link>
+                  </Link> */}
                 </Space>
               </Col>
             </Row>

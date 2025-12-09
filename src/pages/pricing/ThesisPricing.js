@@ -50,8 +50,8 @@ const PricingCard = ({
         type="primary"
         onClick={() => {
           price !== "￥49"
-            ? navigate("/personal/scan?tab=1")
-            : navigate("/personal/scan?tab=2");
+            ? navigate("/paper")
+            : navigate("/image");
         }}
       >
         {t("header.get_started")}
