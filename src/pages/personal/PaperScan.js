@@ -1,6 +1,4 @@
-import { ArrowLeftOutlined } from "@ant-design/icons";
-import { Button, Tabs, Collapse, Space, Image } from "antd";
-import { useNavigate } from "react-router-dom";
+import { Collapse, Space, Image } from "antd";
 import ThesisScan from "../../views/ThesisScan";
 import step1 from "../../assets/iThenticate/step1.avif";
 import step2 from "../../assets/iThenticate/step2.avif";
@@ -12,30 +10,25 @@ import AppBreadcrumb from "../../components/AppBreadcrumb";
 
 export default function PaperScan() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-
-  const Ops = {
-    left: (
-      <Button type="link" onClick={() => navigate("/scan")}>
-        <ArrowLeftOutlined /> {t("go_back")}
-      </Button>
-    ),
-  };
 
   const items = [
     {
       key: "1",
-      label: t("personal.instruction_title"),
+      label: t("how_view_report"),
       children: (
         <>
-          <p>{t("personal.instruction_detail")}</p>
-          <Space direction="vertical" size={30}>
-            <Image src={step1} />
-            <Image src={step2} />
-            <Image src={step3} />
-            <Image src={step4} />
-            <Image src={step5} />
-          </Space>
+        <Space direction="vertical" size={30}>
+          <h3>{t("iThenticate.step_1")}</h3>
+          <Image src={step1} />
+          <h3>{t("iThenticate.step_2")}</h3>
+          <Image src={step2} />
+          <h3>{t("iThenticate.step_3")}</h3>
+          <Image src={step3} />
+          <h3>{t("iThenticate.step_4")}</h3>
+          <Image src={step4} />
+          <h3>{t("iThenticate.step_5")}</h3>
+          <Image src={step5} />
+        </Space>
         </>
       ),
     },
@@ -46,17 +39,7 @@ export default function PaperScan() {
       direction="vertical"
       style={{ width: "1240px", marginTop: "10px", paddingBottom: "20px" }}
     >
-    <AppBreadcrumb />
-      {/* <Tabs
-        tabBarExtraContent={Ops}
-        items={[
-          {
-            key: "1",
-            label: t("personal.paper_plagiarism_check"),
-            children: <ThesisScan />,
-          },
-        ]}
-      /> */}
+      <AppBreadcrumb />
       <ThesisScan />
       <Collapse items={items} />
     </Space>

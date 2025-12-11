@@ -3,7 +3,6 @@ import {
   Form,
   Upload,
   Input,
-  Space,
   Button,
   Radio,
   Card,
@@ -20,8 +19,6 @@ import {
 import LoginModal from "../components/LoginModal";
 import { useTranslation } from "react-i18next";
 import TemporaryModal from "./TemporaryModal";
-import sangerbox from "../assets/SangerboxLogo.png";
-import iThenticate from "../assets/home/iThenticate.png";
 import imagetwin from "../assets/login.svg";
 import serverApi from "../api/server";
 import newAuthApi from "../api/newAuth";
@@ -31,7 +28,6 @@ const { Dragger } = Upload;
 export default function ImgsScan() {
   const { t } = useTranslation();
   const [form] = Form.useForm();
-  const [fileList, setFileList] = useState([]);
   const [file, setFile] = useState(null);
   const [imgs, setImgs] = useState([]);
   const [showLoginModal, setShowLoginModal] = useState(false);
@@ -125,7 +121,7 @@ export default function ImgsScan() {
   // };
 
   // 统计图片接口调用（自动分批）
-  
+
   const onStatImgs = async (files) => {
     try {
       setSpinning(true);
@@ -135,11 +131,10 @@ export default function ImgsScan() {
       const fileArr = Array.from(files);
       const total = fileArr.length;
 
-      let finalCount = 0;
       let finalAmount = 0;
       let allFileUrls = [];
-      if(fileArr.length === 0) {
-        return
+      if (fileArr.length === 0) {
+        return;
       }
 
       // 按 5 张一组上传
@@ -158,7 +153,9 @@ export default function ImgsScan() {
         allFileUrls = [...allFileUrls, ...(result.data.fileUrls || [])];
       }
 
-      message.success(t("msg.stat_all_img_success",{imgs:allFileUrls.length}));
+      message.success(
+        t("msg.stat_all_img_success", { imgs: allFileUrls.length })
+      );
       // const fileUrlArray = allFileUrls.map(item => item.fileUrl);
       // 设置组件状态
       setStatInfo({
@@ -238,18 +235,18 @@ export default function ImgsScan() {
 
   // 删除已上传图片
   const handleRemove = (file) => {
-    setImgs(prev => {
-      const newList = prev.filter(f => f.uid !== file.uid);
-  
+    setImgs((prev) => {
+      const newList = prev.filter((f) => f.uid !== file.uid);
+
       // 删除 statInfo 中的对应文件
-      setStatInfo(prevInfo => {
+      setStatInfo((prevInfo) => {
         if (!prevInfo) return null;
         return {
           ...prevInfo,
-          file: prevInfo.file.filter(i => i.fileName !== file.name)
-        }
+          file: prevInfo.file.filter((i) => i.fileName !== file.name),
+        };
       });
-  
+
       return newList;
     });
 
@@ -311,7 +308,10 @@ export default function ImgsScan() {
         amount: statInfo.amount,
         description: "description",
         email: values.email,
-        files:selectedType === 1 ? statInfo.file : statInfo.file.map(item => item.fileUrl),
+        files:
+          selectedType === 1
+            ? statInfo.file
+            : statInfo.file.map((item) => item.fileUrl),
         title: values.title,
         count: statInfo.pages,
         type: selectedType,
@@ -381,7 +381,6 @@ export default function ImgsScan() {
       <Card style={{ width: "100%", flex: "1", marginBottom: "10px" }}>
         <div className="dom-img">
           <img alt="imagetwin" style={{ width: 260 }} src={imagetwin} />
-          {/* <img alt="sangerbox" style={{ width: 260 }} src={sangerbox} /> */}
         </div>
         <p>{t("imagetwin_sangerbox")}</p>
       </Card>
@@ -537,7 +536,9 @@ export default function ImgsScan() {
             ]}
             style={{ marginBottom: "10px" }}
           >
-            <div style={{textAlign:"center",marginBottom:"10px"}}>{t("upload_imgs_tip")}</div>
+            <div style={{ textAlign: "center", marginBottom: "10px" }}>
+              {t("upload_imgs_tip")}
+            </div>
             <Spin spinning={spinning} tip={t("msg.counting_file")}>
               <div>
                 {imgs.map((file) => (
@@ -603,7 +604,7 @@ export default function ImgsScan() {
 
                         return false;
                       }}
-                      accept=".jpg, .jpeg, .png, .gif, .jfif, .bmp, .tif, .tiff, .svg., .webp"
+                      accept=".jpg, .jpeg, .png, .gif, .jfif, .bmp, .tif, .tiff, .svg, .webp"
                       showUploadList={false}
                     >
                       <Button

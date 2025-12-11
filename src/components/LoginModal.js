@@ -20,7 +20,6 @@ import {
   BellOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
-import authApi from "../api/auth";
 import newAuthApi from "../api/newAuth";
 import BindEmail from "./BindEmail";
 import ResetPwd from "./ResetPwd";

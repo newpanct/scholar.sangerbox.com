@@ -1,5 +1,4 @@
-import { Typography, Flex, Row, Col, Space, Card, Image } from "antd";
-import FeatureLayout from "../../views/FeatureLayout";
+import { Flex, Row, Col, Card } from "antd";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import viewImg from "../../assets/imagetwin/real-1.webp";
@@ -7,22 +6,14 @@ import {
   VideoCameraOutlined,
   ClockCircleOutlined,
   ApiOutlined,
-  SearchOutlined,
-  DatabaseOutlined,
-  LockOutlined,
 } from "@ant-design/icons";
 import CardLayout from "../../components/CardLayout";
 import img1 from "../../assets/imagetwin/1.webp";
 import img2 from "../../assets/imagetwin/2.webp";
 import img3 from "../../assets/imagetwin/3.webp";
-import logo1 from "../../assets/imagetwin/logo1.webp";
-import logo2 from "../../assets/imagetwin/logo2.webp";
-import logo3 from "../../assets/imagetwin/logo3.webp";
-import logo4 from "../../assets/imagetwin/logo4.webp";
 import SectionLayout from "../../components/SectionLayout";
 import PartnershipsLayout from "../../components/PartnershipsLayout";
 import "../../css/imagetwin.css";
-const { Title, Paragraph } = Typography;
 
 export default function Imagetwin() {
   const { t } = useTranslation();

@@ -1,10 +1,8 @@
 import { Flex, Space } from "antd";
 import TableLayout from "../../components/TableLayout";
 import AppBreadcrumb from "../../components/AppBreadcrumb";
-import { useTranslation } from "react-i18next";
 
 export default function ImageHistory() {
-  const { t } = useTranslation();
 
   return (
     <div className="page-content">

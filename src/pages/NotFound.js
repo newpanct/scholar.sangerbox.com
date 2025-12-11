@@ -1,13 +1,11 @@
-import React from'react';
-import { Button, Result } from 'antd';
-import { useNavigate } from'react-router-dom';
-import { SmileOutlined } from '@ant-design/icons';
+import { Button, Result } from "antd";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 const NotFound = () => {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  
+
   return (
     <div className="not-found-container">
       <Result
@@ -15,9 +13,9 @@ const NotFound = () => {
         title="404"
         subTitle={t("header.not_found")}
         extra={
-          <Button 
-            type="primary" 
-            onClick={() => navigate('/')}
+          <Button
+            type="primary"
+            onClick={() => navigate("/")}
             size="large"
             className="back-home-btn"
           >
@@ -29,4 +27,4 @@ const NotFound = () => {
   );
 };
 
-export default NotFound;    
+export default NotFound;

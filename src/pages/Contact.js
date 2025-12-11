@@ -1,6 +1,5 @@
-import { Typography, Flex, Row, Col, Image } from "antd";
+import { Typography, Flex, Row, Col } from "antd";
 import { useTranslation } from "react-i18next";
-import img from "../assets/contact/contactus-stock.webp";
 
 const { Title, Paragraph } = Typography;
 
@@ -18,7 +17,6 @@ export default function Contact() {
             </Title>
 
             <Row justify="space-between">
-              {/* 左侧介绍区域 */}
               <Col span={11}>
                 <Title level={4} style={{ fontSize: "24px" }}>
                   {t("contact.contact_title")}
@@ -43,23 +41,6 @@ export default function Contact() {
                 <Paragraph style={{ fontSize: "16px", marginTop: "14px" }}>
                   {t("contact.contact_end")}
                 </Paragraph>
-              </Col>
-
-              {/* 右侧二维码或图片区域 */}
-              <Col span={11} style={{ textAlign: "center" }}>
-                {/* <Image
-                  src={img}
-                  alt="contact-us"
-                  preview={false}
-                  style={{
-                    borderRadius: "10px",
-                    maxWidth: "70%",
-                  }}
-                /> */}
-
-                {/* <Paragraph style={{ marginTop: "12px", fontSize: "18px" }}>
-                  {t("contact.scan_tip")}
-                </Paragraph> */}
               </Col>
             </Row>
           </Col>

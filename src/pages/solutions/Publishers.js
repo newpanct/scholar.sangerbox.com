@@ -10,7 +10,6 @@ import {
 } from "antd";
 import viewImg from "../../assets/solutions/hero-banner-publishers-small.jpg";
 import viewImg1 from "../../assets/product/hero-original.webp";
-import FeatureLayout from "../../views/FeatureLayout";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { RightOutlined } from "@ant-design/icons";
@@ -113,13 +112,6 @@ export default function Publishers() {
           </Col>
         </Row>
       </Flex>
-      {/* <Flex justify='center' className='mg-w-100'>
-          <Row className='mg-container' style={{padding:"60px 0"}}>
-              <Col span={24}>
-                  <FeatureLayout/>
-              </Col>
-          </Row>
-      </Flex> */}
     </div>
   );
 }

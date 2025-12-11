@@ -14,13 +14,7 @@ import { useNavigate } from "react-router-dom";
 import iThenticate from "../../assets/home/iThenticate.png";
 const { Title, Paragraph, Text } = Typography;
 
-const PricingCard = ({
-  // key,
-  title,
-  price,
-  priceSubtext,
-  features,
-}) => {
+const PricingCard = ({ title, price, priceSubtext, features }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   return (
@@ -49,9 +43,7 @@ const PricingCard = ({
         className="mg-btn"
         type="primary"
         onClick={() => {
-          price !== "￥49"
-            ? navigate("/paper")
-            : navigate("/image");
+          price !== "￥49" ? navigate("/paper") : navigate("/image");
         }}
       >
         {t("header.get_started")}
@@ -86,17 +78,7 @@ export default function Pricing() {
       title: t("thesis"),
       price: "￥24",
       priceSubtext: t("pricing.per_scan"),
-      features: [t("pricing.limits_word")],
-    },
-  ];
-
-  const imgsCards = [
-    {
-      key: 1,
-      title: t("pricing.text"),
-      price: "￥24",
-      priceSubtext: t("pricing.per_scan"),
-      features: [t("pricing.limits_txt")],
+      features: [t("pricing.limits_text")],
     },
   ];
 
@@ -109,7 +91,11 @@ export default function Pricing() {
               direction="vertical"
               style={{ width: "100%", textAlign: "center" }}
             >
-              <img src={iThenticate} />
+              <img
+                src={iThenticate}
+                style={{ width: "260px" }}
+                alt="iThenticate"
+              />
             </Space>
           </Col>
         </Row>
@@ -130,7 +116,7 @@ export default function Pricing() {
                       ))}
                       <div style={{ fontSize: "16px", width: "30%" }}>
                         <Paragraph style={{ fontSize: "16px" }}>
-                          {t("pricing.limits_word")}
+                          {t("pricing.limits_text")}
                         </Paragraph>
                         <Paragraph>
                           <Text strong>

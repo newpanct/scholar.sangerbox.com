@@ -1,21 +1,12 @@
 import axios from "axios";
 import { message } from "antd";
-const baseUrl = "http://218.108.182.182:9000";
-const testUrl = "http://api.sangerbox.com/mysci";
-// http://192.168.31.251:11000
-// http://192.168.4.166:11005
-const devUrl = "https://api.sangerbox.com/api";
-// const devUrl = "http://192.168.4.166:11005";
-// const devUrl = "http://192.168.31.251:11000";
-const API_URL = devUrl;
-
+const baseUrl = "https://api.sangerbox.com/api";
+const API_URL = baseUrl;
 // 创建axios实例时设置基础配置
 const api = axios.create({
   baseURL: API_URL,
-  // headers: { "Content-Type": "application/json" },
-  // headers: { "Content-Type": "multipart/form-data" },
-  // withCredentials: true,
-  // timeout: 10000,
+  withCredentials: true,
+  timeout: 10000,
 });
 
 // 取消请求的控制器
@@ -55,14 +46,11 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => {
     const newToken = response.headers["refresh-token"];
-    // console.log("响应拦截器检测到的 response:", response);
     if (newToken) {
-      //   console.log("检测到新的授权 token，已覆盖本地缓存");
       localStorage.setItem("auth", newToken);
     }
     // 拿不到
     if (response.data.code === 401) {
-      // message.error(response.data.msg || '登录过期');
       localStorage.removeItem("auth");
       localStorage.removeItem("userInfo");
       localStorage.removeItem("tempInfo");
@@ -70,18 +58,14 @@ api.interceptors.response.use(
       localStorage.removeItem("auth");
       localStorage.removeItem("userInfo");
       localStorage.removeItem("tempInfo");
-      // message.error(response.data.msg || '没有权限');
     } else if (response.data.code >= 500) {
-      // message.error(response.data.msg || '请联系管理员');
     }
     return response;
   },
   (error) => {
     if (axios.isCancel(error)) {
-      //   console.log("请求已取消:", error.message);
     } else {
       const { status } = error.response || {};
-      console.error("error", error);
       if (status === 401) {
         localStorage.removeItem("auth");
         localStorage.removeItem("userInfo");
@@ -100,18 +84,15 @@ api.interceptors.response.use(
         }, 800);
       
         return Promise.reject(error);
-        // console.warn("认证失效，即将跳转登录页");
       }
 
       if (status === 403) {
         localStorage.removeItem("auth");
         localStorage.removeItem("userInfo");
         localStorage.removeItem("tempInfo");
-        // message.error('没有权限');
       }
 
       if (status >= 500) {
-        // message.error('请联系管理员');
         console.error("服务器内部错误:", error.message);
       }
     }

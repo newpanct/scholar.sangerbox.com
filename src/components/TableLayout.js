@@ -1,6 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import viewImg from "../assets/history.png";
 import historyApi from "../api/history";
 import {
   Input,
@@ -10,107 +9,93 @@ import {
   Button,
   Flex,
   message,
-  Image,
-  Descriptions,
-  Alert,
   Modal,
-  Spin,
   Typography,
-  Dropdown,
-  Radio,
   Tooltip,
-  Badge,
 } from "antd";
 import {
   DeleteOutlined,
   VerticalAlignBottomOutlined,
-  SearchOutlined,
   LinkOutlined,
-  EyeOutlined,
   ReloadOutlined,
   MessageOutlined,
+  QuestionCircleOutlined,
 } from "@ant-design/icons";
 import Feedback from "./Feedback";
-const { Paragraph } = Typography;
+import ViewResport from "./ViewResport";
 export default function TableLayout({ props, autoLoad, refreshKey }) {
   const [spinning, setSpinning] = useState(false);
   const { t } = useTranslation();
   const [searchTitle, setSearchTitle] = useState("");
   const [filteredData, setFilteredData] = useState([]);
-  const [loadingTaskId, setLoadingTaskId] = useState(null);
-  const [isLoading, setIsLoading] = useState(false); // 获取新链接的加载状态
+  const [openView, setOpenView] = useState(false);
   const [openModal, setOpenModal] = useState(false);
   const [feedbackRecord, setFeedbackRecord] = useState(null);
   const [pageNum, setPageNum] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [total, setTotal] = useState(0);
 
+  // 获取分页数据
+  const handleFindPageList = useCallback(
+    async (pageNum, pageSize, keyword = searchTitle) => {
+      try {
+        setSpinning(true);
+
+        const email =
+          JSON.parse(localStorage.getItem("userInfo"))?.email ||
+          JSON.parse(localStorage.getItem("tempInfo"))?.email ||
+          "";
+
+        if (!email) return;
+
+        const obj = {
+          pageNum,
+          pageSize,
+          title: keyword,
+          email,
+          type: props === "ith" ? 0 : null,
+        };
+
+        const auth = localStorage.getItem("auth");
+        const tempToken = JSON.parse(
+          localStorage.getItem("tempInfo")
+        )?.tempToken;
+
+        let result = null;
+
+        if (auth) {
+          result = await historyApi.findPageList(obj);
+        } else if (tempToken) {
+          result = await historyApi.findRecordsPageList(obj);
+        }
+
+        if (result?.code === 200) {
+          setFilteredData(result.data.records);
+          setTotal(result.data.total);
+        } else {
+          message.warning(result.message || t("msg.error"));
+        }
+      } catch (error) {
+        console.error(error);
+        message.error(t("msg.error"));
+      } finally {
+        setSpinning(false);
+      }
+    },
+    [searchTitle, props, t]
+  );
+
   useEffect(() => {
     if (autoLoad) {
       handleFindPageList(1, 10);
     }
-  }, [autoLoad]);
+  }, [autoLoad, handleFindPageList]);
 
   useEffect(() => {
     if (!autoLoad && refreshKey > 0) {
       handleFindPageList(1, 10);
     }
-  }, [refreshKey]);
-
-  // 获取分页数据
-  const handleFindPageList = async (
-    pageNum,
-    pageSize,
-    keyword = searchTitle
-  ) => {
-    try {
-      setSpinning(true);
-
-      // 读取 email（优先 userInfo.email）
-      const email =
-        JSON.parse(localStorage.getItem("userInfo"))?.email ||
-        JSON.parse(localStorage.getItem("tempInfo"))?.email ||
-        "";
-
-      if (!email) {
-        // message.warning(t("msg.please_bind"));
-        return;
-      }
-
-      const obj = {
-        pageNum,
-        pageSize,
-        title: keyword,
-        email,
-        type: props === "ith" ? 0 : null,
-      };
-
-      // ---- Token 选择接口逻辑 ----
-      const auth = localStorage.getItem("auth");
-      const tempToken = JSON.parse(localStorage.getItem("tempInfo"))?.tempToken;
-
-      let result = null;
-
-      if (auth) {
-        result = await historyApi.findPageList(obj);
-      } else if (tempToken) {
-        result = await historyApi.findRecordsPageList(obj);
-      }
-
-      // ---- 统一处理返回结果 ----
-      if (result?.code === 200) {
-        setFilteredData(result.data.records);
-        setTotal(result.data.total);
-      } else {
-        message.warning(result.message || t("msg.error"));
-      }
-    } catch (error) {
-      console.error(error);
-      message.error(t("msg.error"));
-    } finally {
-      setSpinning(false);
-    }
-  };
+  }, [autoLoad, refreshKey, handleFindPageList]);
 
   // search搜索
   const handleSearch = () => {
@@ -137,9 +122,9 @@ export default function TableLayout({ props, autoLoad, refreshKey }) {
       onOk: async () => {
         try {
           setSpinning(true);
-          if(!localStorage.getItem("auth")){
+          if (!localStorage.getItem("auth")) {
             message.info(t("msg.del_tip"));
-            return
+            return;
           }
           const response = await historyApi.deleteById(record.id);
           if (response && response.code === 200) {
@@ -344,6 +329,12 @@ export default function TableLayout({ props, autoLoad, refreshKey }) {
                     <DeleteOutlined />
                   </Button>
                 </Tooltip>
+
+                <Tooltip title={t("how_view_report")}>
+                  <Button size="small" onClick={() => setOpenView(true)}>
+                    <QuestionCircleOutlined />
+                  </Button>
+                </Tooltip>
               </Space>
             ) : props === "iw" ? (
               <Space>
@@ -409,29 +400,30 @@ export default function TableLayout({ props, autoLoad, refreshKey }) {
           onChange={(e) => setSearchTitle(e.target.value)}
           onSearch={(value) => handleSearch(value)}
         />
-          <Table
-            columns={allColumns}
-            dataSource={filteredData}
-            rowKey="id"
-            loading={spinning}
-            pagination={{
-              current: pageNum,
-              pageSize: pageSize,
-              total: total,
-              onChange: (page, size) => {
-                setPageNum(page);
-                setPageSize(size);
-                handleFindPageList(page, size, searchTitle);
-              },
-            }}
-            scroll={{ x: "max-content" }}
-          />
+        <Table
+          columns={allColumns}
+          dataSource={filteredData}
+          rowKey="id"
+          loading={spinning}
+          pagination={{
+            current: pageNum,
+            pageSize: pageSize,
+            total: total,
+            onChange: (page, size) => {
+              setPageNum(page);
+              setPageSize(size);
+              handleFindPageList(page, size, searchTitle);
+            },
+          }}
+          scroll={{ x: "max-content" }}
+        />
       </Space>
       <Feedback
         open={openModal}
         onClose={() => setOpenModal(false)}
         record={feedbackRecord}
       />
+      <ViewResport onClose={() => setOpenView(false)} open={openView} />
     </div>
   );
 }

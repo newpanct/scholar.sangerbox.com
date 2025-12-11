@@ -1,22 +1,11 @@
-import {
-  Typography,
-  Row,
-  Col,
-  Image,
-  Carousel,
-  Space,
-  Button,
-  Flex,
-} from "antd";
+import { Typography, Row, Col, Image, Space, Button, Flex } from "antd";
 import { useNavigate } from "react-router-dom";
 import img from "../assets/home/1.webp";
 import thesis from "../assets/home/thesis.png";
 import { useTranslation } from "react-i18next";
-import FeatureLayout from "../views/FeatureLayout";
 import iThenticate from "../assets/home/iThenticate.png";
 import imagetwin from "../assets/login.svg";
-import sangerbox from "../assets/SangerboxLogo.png";
-const { Title, Paragraph, Text, Link } = Typography;
+const { Title, Paragraph } = Typography;
 
 export default function Home() {
   const { t } = useTranslation();
@@ -80,7 +69,7 @@ export default function Home() {
                 {/* <Image width={260} src={sangerbox} alt='sangerbox' preview={false}/> */}
               </Space>
               <Title level={2}>
-              Preserve Image Integrity in Research
+                Preserve Image Integrity in Research
                 {/* & {t('sangerbox')} */}
               </Title>
               <Paragraph style={{ fontSize: "16px" }}>

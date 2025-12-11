@@ -1,25 +1,17 @@
 import { useState } from "react";
 import {
-  Button,
   Space,
   Dropdown,
   Row,
   Col,
   Typography,
-  Modal,
-  Form,
-  Input,
   message,
   Spin,
-  Tooltip,
 } from "antd";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
   CaretDownOutlined,
   UserOutlined,
-  GlobalOutlined,
-  CaretUpOutlined,
-  LoginOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import logo from "../assets/SangerboxLogo.png";
@@ -55,12 +47,6 @@ const Header = ({ currentLng, handleLanguageChange }) => {
           style: { fontSize: "20px" },
           onClick: () => navigate("/product/imagetwin"),
         },
-        // {
-        //   key: "ai_img_detection",
-        //   align: "center",
-        //   label: t("header.product_sanger"),
-        //   onClick: () => navigate("/check"),
-        // },
       ],
     },
   };
@@ -102,7 +88,7 @@ const Header = ({ currentLng, handleLanguageChange }) => {
           key: "manual",
           align: "center",
           label: t("thesis"),
-          onClick: () => navigate("/pricing/thesis"),
+          onClick: () => navigate("/pricing/paper"),
           style: { fontSize: "20px" },
         },
         {
@@ -110,28 +96,6 @@ const Header = ({ currentLng, handleLanguageChange }) => {
           label: t("img"),
           align: "center",
           onClick: () => navigate("/pricing/img"),
-          style: { fontSize: "20px" },
-        },
-      ],
-    },
-  };
-  const resourcesProps = {
-    placement: "bottom",
-    arrow: { pointAtCenter: true },
-    menu: {
-      items: [
-        {
-          key: "about",
-          label: t("header.about"),
-          align: "center",
-          onClick: () => navigate("/about"),
-          style: { fontSize: "20px" },
-        },
-        {
-          key: "manual",
-          align: "center",
-          label: t("header.manual"),
-          onClick: () => navigate("/manual"),
           style: { fontSize: "20px" },
         },
       ],
@@ -160,45 +124,6 @@ const Header = ({ currentLng, handleLanguageChange }) => {
           onClick: () => {
             handleLogout();
           },
-        },
-      ],
-    },
-  };
-  const langProps = {
-    arrow: true,
-    placement: "bottom",
-    className: "header-btn",
-    menu: {
-      items: [
-        {
-          key: "en",
-          label: "English",
-          align: "center",
-          style: { fontSize: "20px" },
-          onClick: () => handleLanguageChange("en"),
-        },
-        {
-          key: "zh",
-          label: "中文",
-          align: "center",
-          style: { fontSize: "20px" },
-          onClick: () => handleLanguageChange("zh"),
-        },
-      ],
-    },
-  };
-  const loginPros = {
-    arrow: true,
-    placement: "bottom",
-    className: "header-btn",
-    menu: {
-      items: [
-        {
-          key: "login",
-          label: t("header.sign_in"),
-          align: "center",
-          style: { fontSize: "20px" },
-          onClick: () => setShow(true),
         },
       ],
     },
@@ -241,7 +166,7 @@ const Header = ({ currentLng, handleLanguageChange }) => {
 
             {/* 导航菜单区域 */}
             <Col md={12}>
-              <Flex gap={20} style={{paddingLeft:"20px"}}>
+              <Flex gap={20} style={{ paddingLeft: "20px" }}>
                 <Dropdown
                   {...productProps}
                   open={openMenu === "product"}
@@ -329,16 +254,10 @@ const Header = ({ currentLng, handleLanguageChange }) => {
                     handleLanguageChange(newLang);
                   }}
                 >
-                  {/* {currentLng === "zh" ? "中文" : "EN"} */}
-                  ZH/EN
+                  {currentLng === "zh" ? "English" : "中文"}
                 </span>
 
                 {!localStorage.getItem("auth") ? (
-                  // <Dropdown {...loginPros}>
-                  //   <Link type="text" style={{ fontSize: "20px" }}>
-                  //     <LoginOutlined />
-                  //   </Link>
-                  // </Dropdown>
                   <span
                     style={{ fontSize: "20px", cursor: "pointer" }}
                     onClick={() => setShow(true)}

@@ -1,34 +1,28 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   Button,
-  Spin,
   Space,
   Typography,
   Flex,
   Row,
   Col,
-  Alert,
   Card,
   Image,
   message,
   Modal,
-  Switch,
   Input,
   Form,
-  Table,
-  Tag,
 } from "antd";
 import {
   LockOutlined,
-  ShoppingCartOutlined,
   TagOutlined,
   SearchOutlined,
   MailOutlined,
   ApiOutlined,
 } from "@ant-design/icons";
-import logo from "../../assets/icon.png";
+import logo from "../../assets/logo1.png";
 import logoLogin from "../../assets/SangerboxLogo.png";
 import LoginModal from "../../components/LoginModal";
 import newAuthApi from "../../api/newAuth";
@@ -207,27 +201,27 @@ export default function Personal() {
                   desc={t("personal.submit_function")}
                 />
               </Link>
-              <a onClick={toHistory}>
+              <span onClick={toHistory}>
                 <FunctionCard
                   icon={TagOutlined}
                   title={t("header.history")}
                   desc={t("personal.view_history")}
                 />
-              </a>
-              <a onClick={updatePwdUser}>
+              </span>
+              <span onClick={updatePwdUser}>
                 <FunctionCard
                   icon={LockOutlined}
                   title={t("updataPwd")}
                   desc={t("updataUsPwd")}
                 />
-              </a>
-              <a onClick={handleBindUnbindEmail}>
+              </span>
+              <span onClick={handleBindUnbindEmail}>
                 <FunctionCard
                   icon={ApiOutlined}
                   title={t("bind_email")}
                   desc={t("after_bind")}
                 />
-              </a>
+              </span>
             </Flex>
           </Col>
         </Row>
@@ -316,14 +310,14 @@ export default function Personal() {
               />
             </Form.Item>
             <Form.Item>
-              <a
+              <span className="link-button"
                 onClick={() => {
                   setIsModalVisible(false);
                   setOpenReset(true);
                 }}
               >
                 {t("login.forgot_passward")}
-              </a>
+              </span>
             </Form.Item>
             <Form.Item>
               <Flex gap="large">

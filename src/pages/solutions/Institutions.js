@@ -3,14 +3,12 @@ import {
   Flex,
   Row,
   Col,
-  Button,
   Space,
   Image,
   Collapse,
 } from "antd";
 import viewImg from "../../assets/solutions/students-working-study-group-1.webp";
 import viewImg1 from "../../assets/product/duplicate-mistake.webp";
-import FeatureLayout from "../../views/FeatureLayout";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { RightOutlined } from "@ant-design/icons";

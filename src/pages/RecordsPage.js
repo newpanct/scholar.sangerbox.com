@@ -1,13 +1,11 @@
 import { useEffect, useState } from "react";
 import { Form, Input, Button, Card, message } from "antd";
 import {
-  LockOutlined,
   MailOutlined,
-  UserOutlined,
   BellOutlined,
-  CloseOutlined
+  CloseOutlined,
 } from "@ant-design/icons";
-import { useTranslation  } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import History from "../components/History";
 import newAuthApi from "../api/newAuth";
 
@@ -16,7 +14,7 @@ export default function RecordsPage() {
   const [showPopup, setShowPopup] = useState(false);
   const [form] = Form.useForm();
   const [countdown, setCountdown] = useState(0);
-  const [loading,setLoading] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const [shouldRefresh, setShouldRefresh] = useState(false);
 
@@ -78,18 +76,18 @@ export default function RecordsPage() {
       if (response.code === 200) {
         const tempInfo = {
           email: values.email,
-          tempToken: response.data.tempToken
+          tempToken: response.data.tempToken,
         };
         localStorage.setItem("tempInfo", JSON.stringify(tempInfo));
         setShowPopup(false);
         setShouldRefresh(true);
         message.success(t("msg.success"));
-      }else{
-        message.warning(response.message || t("msg.error"))
+      } else {
+        message.warning(response.message || t("msg.error"));
       }
     } catch (error) {
       console.error(error);
-    } finally{
+    } finally {
       setLoading(false);
     }
   };
@@ -99,18 +97,18 @@ export default function RecordsPage() {
     setShowPopup(true);
   };
 
-  useEffect(()=>{
-    if(!showPopup && shouldRefresh){
+  useEffect(() => {
+    if (!showPopup && shouldRefresh) {
       setRefreshKey((v) => v + 1);
       setShouldRefresh(false);
     }
-  },[showPopup])
+  }, [showPopup,shouldRefresh]);
 
   useEffect(() => {
-    if(!showPopup){
-      setRefreshKey(v => v + 1);
+    if (!showPopup) {
+      setRefreshKey((v) => v + 1);
     }
-  }, []);
+  }, [showPopup]);
 
   return (
     <div style={{ position: "relative" }}>
@@ -133,17 +131,17 @@ export default function RecordsPage() {
             style={{ width: 360, border: "1px solid", marginTop: "-200px" }}
             variant={false}
           >
-          {localStorage.getItem("tempInfo") && (
-            <Button
-              type="text"
-              style={{ position: "absolute", top: 10, right: 10 }}
-              icon={<CloseOutlined />} 
-              onClick={() => {
-                setShouldRefresh(false); 
-                setShowPopup(false);      
-              }}
-            />
-          )}
+            {localStorage.getItem("tempInfo") && (
+              <Button
+                type="text"
+                style={{ position: "absolute", top: 10, right: 10 }}
+                icon={<CloseOutlined />}
+                onClick={() => {
+                  setShouldRefresh(false);
+                  setShowPopup(false);
+                }}
+              />
+            )}
             <Form form={form} layout="vertical" onFinish={handleFinish}>
               <Form.Item
                 name="email"
@@ -177,7 +175,12 @@ export default function RecordsPage() {
               </Form.Item>
 
               <Form.Item>
-                <Button type="primary" htmlType="submit" block loading={loading}>
+                <Button
+                  type="primary"
+                  htmlType="submit"
+                  block
+                  loading={loading}
+                >
                   {t("submit")}
                 </Button>
               </Form.Item>
@@ -187,7 +190,11 @@ export default function RecordsPage() {
       )}
 
       {/* 正常页面内容 */}
-      <History autoLoad={false} refreshKey={refreshKey}  onCheckOtherEmail={openEmailPopup}/>
+      <History
+        autoLoad={false}
+        refreshKey={refreshKey}
+        onCheckOtherEmail={openEmailPopup}
+      />
     </div>
   );
 }

@@ -3,23 +3,16 @@ import {
   Form,
   Upload,
   Input,
-  Space,
   Button,
   Row,
   Col,
   Radio,
-  Image,
   message,
   Card,
   Flex,
   Spin,
 } from "antd";
-import {
-  UploadOutlined,
-  DeleteOutlined,
-  InboxOutlined,
-  ArrowLeftOutlined,
-} from "@ant-design/icons";
+import { DeleteOutlined, InboxOutlined } from "@ant-design/icons";
 import LoginModal from "../components/LoginModal";
 import { useTranslation } from "react-i18next";
 import TemporaryModal from "./TemporaryModal";
@@ -77,11 +70,11 @@ export default function ThesisScan() {
       );
       return false;
     }
-    const maxSize = 30 * 1024 * 1024;
-    if (docx.size > maxSize) {
-      message.error(t("msg.file_size_limit", { size: "30" }));
-      return false;
-    }
+    // const maxSize = 30 * 1024 * 1024;
+    // if (docx.size > maxSize) {
+    //   message.error(t("msg.file_size_limit", { size: "30" }));
+    //   return false;
+    // }
     return true;
   };
 
@@ -181,13 +174,13 @@ export default function ThesisScan() {
     // 之后用 newValues 替换原值提交
     values = newValues;
 
-    // if (values.text && selectedType === 0) {
-    //   const txtFile = stringToTxtFile("data.txt", values.text);
-    //   await onStatDocument(txtFile);
-    // }
-
     if (!statInfo) {
       message.warning(t("msg.input_current_docx"));
+      return;
+    }
+
+    if (statInfo.count > 8000) {
+      message.warning("字数不能大于8000字");
       return;
     }
 
@@ -217,7 +210,6 @@ export default function ThesisScan() {
 
   const handleCheckText = async () => {
     const values = form.getFieldsValue(); // 获取 textarea 内容
-
     if (!values.text) {
       message.warning(t("personal.input_paste_content_hint"));
       return;
@@ -290,6 +282,18 @@ export default function ThesisScan() {
         </div>
         <p>{t("iThenticate_home")}</p>
       </Card>
+
+      <div>
+        <h2>{t("read_first_use")}</h2>
+        <ul style={{ lineHeight: "2", fontSize: "16px", textAlign: "justify" }}>
+          <li>{t("iThenticate.li_1")}</li>
+          <li>{t("iThenticate.li_2")}</li>
+          <li>{t("iThenticate.li_3")}</li>
+          <li>{t("iThenticate.li_4")}</li>
+          <li>{t("iThenticate.li_5")}</li>
+          <li>{t("iThenticate.li_6")}</li>
+        </ul>
+      </div>
 
       <Form
         form={form}
@@ -464,7 +468,7 @@ export default function ThesisScan() {
                       className="ant-upload-hint"
                       style={{ color: "#666", marginTop: "8px" }}
                     >
-                      {t("pricing.limits_word")}
+                      {t("pricing.limits_docx_tip")}
                       <br />
                       {t("personal.file_restriction_3")}
                     </p>

@@ -3,22 +3,14 @@ import {
   Flex,
   Row,
   Col,
-  Button,
   Space,
   Image,
-  Avatar,
-  List,
   Collapse,
 } from "antd";
-import viewImg from "../../assets/solutions/researcher.webp";
 import viewImg_1 from "../../assets/researchers/view.webp";
-import view1 from "../../assets/researchers/1.webp";
 import view2 from "../../assets/product/duplicate-mistake2.webp";
-import FeatureLayout from "../../views/FeatureLayout";
-import ViewLayout from "../../views/ViewLayout";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { RightOutlined } from "@ant-design/icons";
 import SectionLayout from "../../components/SectionLayout";
 const { Title, Text } = Typography;
 export default function Researchers() {

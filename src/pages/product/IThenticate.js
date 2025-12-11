@@ -1,61 +1,63 @@
-import { Typography,Flex,Row,Col,Space,Image,Card } from 'antd';
-import viewImg from '../../assets/product/view.webp';
-import FeatureLayout from '../../views/FeatureLayout';
-import ViewLayout from '../../views/ViewLayout';
+import { Typography, Flex, Row, Col, Card } from "antd";
+import viewImg from "../../assets/product/view.webp";
 import { useTranslation } from "react-i18next";
-import { useNavigate} from "react-router-dom";
-import SectionLayout from '../../components/SectionLayout';
-import PartnershipsLayout from '../../components/PartnershipsLayout';
-const { Title,Paragraph } = Typography;
+import { useNavigate } from "react-router-dom";
+import SectionLayout from "../../components/SectionLayout";
+import PartnershipsLayout from "../../components/PartnershipsLayout";
+const { Title, Paragraph } = Typography;
 const CardLayout = () => {
-    const { t } = useTranslation();
-    const cardContents = ['content_1', 'content_2', 'content_3', 'content_4'];
-    
-    return (
-        <Flex style={{ flexWrap: 'wrap', gap: '20px', justifyContent: 'center' }}>
-            {cardContents.map((contentKey) => (
-                <Card key={contentKey} style={{ width: 260,boxShadow:"0 0 5px 0 rgba(0,0,0,0.5)" }}>
-                    <Title 
-                        level={4} 
-                        style={{ textAlign: "center" }}
-                    >
-                        {t(`iThenticate.${contentKey}`)}
-                    </Title>
-                    <Paragraph 
-                        style={{ textAlign: "center", fontSize: "16px" }}
-                    >
-                        {t(`iThenticate.${contentKey}_desc`)}
-                    </Paragraph>
-                </Card>
-            ))}
-        </Flex>
-    );
+  const { t } = useTranslation();
+  const cardContents = ["content_1", "content_2", "content_3", "content_4"];
+
+  return (
+    <Flex style={{ flexWrap: "wrap", gap: "20px", justifyContent: "center" }}>
+      {cardContents.map((contentKey) => (
+        <Card
+          key={contentKey}
+          style={{ width: 260, boxShadow: "0 0 5px 0 rgba(0,0,0,0.5)" }}
+        >
+          <Title level={4} style={{ textAlign: "center" }}>
+            {t(`iThenticate.${contentKey}`)}
+          </Title>
+          <Paragraph style={{ textAlign: "center", fontSize: "16px" }}>
+            {t(`iThenticate.${contentKey}_desc`)}
+          </Paragraph>
+        </Card>
+      ))}
+    </Flex>
+  );
 };
 
 export default function IThenticate() {
-    const { t } = useTranslation();
-    const navigate = useNavigate();
+  const { t } = useTranslation();
+  const navigate = useNavigate();
   return (
     <div className="page-content">
-        <SectionLayout ele={{
-            title:t('iThenticate.detection'),
-            txt:t('iThenticate.system'),
-            btnTxt:t('header.get_started'),
-            img:viewImg
+      <SectionLayout
+        ele={{
+          title: t("iThenticate.detection"),
+          txt: t("iThenticate.system"),
+          btnTxt: t("header.get_started"),
+          img: viewImg,
         }}
-        onBtnOnClick={()=>{navigate('/paper')}}
-        />
-        <Flex justify='center' className='mg-w-100'>
-            <Row className='mg-container'>
-                <Col span={24}>
-                    <Title style={{textAlign:"center"}}>{t('iThenticate.about')}</Title>
-                    <Paragraph style={{textAlign:"center",fontSize: "16px"}}>
-                    {t('iThenticate.content')}</Paragraph>
-                    <CardLayout/>
-                </Col>
-            </Row>
-        </Flex>
-        <PartnershipsLayout status="ith"/>
+        onBtnOnClick={() => {
+          navigate("/paper");
+        }}
+      />
+      <Flex justify="center" className="mg-w-100">
+        <Row className="mg-container">
+          <Col span={24}>
+            <Title style={{ textAlign: "center" }}>
+              {t("iThenticate.about")}
+            </Title>
+            <Paragraph style={{ textAlign: "center", fontSize: "16px" }}>
+              {t("iThenticate.content")}
+            </Paragraph>
+            <CardLayout />
+          </Col>
+        </Row>
+      </Flex>
+      <PartnershipsLayout status="ith" />
     </div>
   );
 }

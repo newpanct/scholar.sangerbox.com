@@ -9,17 +9,29 @@ i18n
   .use(initReactI18next)
   .init({
     fallbackLng: 'zh', // 默认语言
-    // debug: true, // 开启调试模式，方便开发时查看信息
     detection: {
       order: ['querystring', 'cookie'], // 检测语言的顺序
-      cache: ['cookie'] // 缓存语言设置
+      cache: ['cookie'] 
     },
     interpolation: {
-      escapeValue: false // 不转义变量值
+      escapeValue: false 
     },
     backend: {
       loadPath: '/locales/{{lng}}/translation.json' // 语言文件的加载路径
     }
   });
 
+  const titleMap = {
+    zh: "桑格学术诚信平台",
+    en: "sangerbox scholar",
+  };
+  
+  // 当语言变化时自动更新 title
+  i18n.on("languageChanged", (lng) => {
+    document.title = titleMap[lng] || "Sanger Platform";
+  });
+  
+  // 初始化时立即设置一次 title（防止刷新不生效）
+  document.title = titleMap[i18n.language] || "Sanger Platform";
+  
 export default i18n;

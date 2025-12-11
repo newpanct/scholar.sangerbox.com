@@ -112,12 +112,8 @@ export default function PayCodeModal({ open, onCancel, codeInfo, onSuccess }) {
         return;
       }
 
-      if (response?.code === 200 && response.data.orderId !== "") {
-        // // 启动轮询
-        if (response.data.orderId) {
-          startPolling(response.data.orderId);
-          handleWechatPayQrCode(response.data.orderId);
-        }
+      if (response?.code === 200 && response.data.orderId) {
+        handleWechatPayQrCode(response.data.orderId);
       } else {
         message.warning(response.message || t("msg.error"));
       }
@@ -138,6 +134,8 @@ export default function PayCodeModal({ open, onCancel, codeInfo, onSuccess }) {
   const handleWechatPayQrCode = async (orderId) => {
     try {
       const response = await serverApi.getWeChatPayQrCode(orderId);
+  
+      // 二维码成功
       if (response) {
         const payData = {
           title: codeInfo.title,
@@ -145,20 +143,40 @@ export default function PayCodeModal({ open, onCancel, codeInfo, onSuccess }) {
           imgUrl: URL.createObjectURL(response),
           price: codeInfo.amount,
         };
-
+  
         setPayInfo(payData);
-        onCancel(); // 关闭原先窗口
-        setShow(true); // 打开二维码窗口
-
+        onCancel(); 
+        setShow(true);
+  
+        startPolling(orderId);
+  
+        // 超时关闭
         timeoutRef.current = setTimeout(() => {
           console.warn("支付超时：自动关闭窗口并停止轮询");
-          handleCountdownFinish(); // ← 自动关闭 & 清理定时器
+          handleCountdownFinish(); 
         }, TIMEOUT_MS);
+  
+        return; // ← 直接结束
       }
+  
+      // 二维码失败，不轮询
+      message.error(t("msg.admin_error"));
+      const payData = {
+        title: codeInfo.title,
+        orderNo: orderId,
+        imgUrl: "", // 不展示二维码
+        price: codeInfo.amount,
+      };
+  
+      setPayInfo(payData);
+      onCancel();
+      setShow(true);
+  
     } catch (error) {
       message.error(t("msg.network_error"));
     }
   };
+  
 
   // 订单信息配置
   const orderItems = [
