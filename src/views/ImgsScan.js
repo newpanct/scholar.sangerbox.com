@@ -94,31 +94,6 @@ export default function ImgsScan() {
       setSpinning(false);
     }
   };
-  // 统计图片接口调用
-  // const onStatImgs = async (files) => {
-  //   try {
-  //     setSpinning(true);
-  //     setStatInfo(null);
-  //     const result = await serverApi.statImage(files);
-  //     if (result && result.code === 200) {
-  //       message.success(
-  //         result.message ||
-  //           t("msg.count_words", {
-  //             count: result.data.count || 0,
-  //             amount: result.data.amount,
-  //           })
-  //       );
-  //       setStatInfo({
-  //         amount: result.data.amount,
-  //         file: result.data.fileUrls,
-  //       });
-  //     }
-  //   } catch (error) {
-  //     console.error(error);
-  //   } finally {
-  //     setSpinning(false);
-  //   }
-  // };
 
   // 统计图片接口调用（自动分批）
 
@@ -156,8 +131,6 @@ export default function ImgsScan() {
       message.success(
         t("msg.stat_all_img_success", { imgs: allFileUrls.length })
       );
-      // const fileUrlArray = allFileUrls.map(item => item.fileUrl);
-      // 设置组件状态
       setStatInfo({
         amount: finalAmount,
         file: allFileUrls,
@@ -259,21 +232,21 @@ export default function ImgsScan() {
     const newValues = { ...values };
     // 自动生成姓
     if (!values.last) {
-      newValues.last = "Last-" + randomStr();
+      newValues.last = randomStr() + " Last";
       message.info(t("msg.auto_last_generated", { value: newValues.last }));
       needUpdate = true;
     }
 
     // 自动生成名
     if (!values.first) {
-      newValues.first = "First-" + randomStr();
+      newValues.first = randomStr() + " First";
       message.info(t("msg.auto_first_generated", { value: newValues.first }));
       needUpdate = true;
     }
 
     // 自动生成标题
     if (!values.title) {
-      newValues.title = "Title-" + randomStr(4);
+      newValues.title = randomStr() + " Title";
       message.info(t("msg.auto_title_generated", { value: newValues.title }));
       needUpdate = true;
     }
@@ -388,7 +361,6 @@ export default function ImgsScan() {
         form={form}
         layout="vertical"
         onFinish={onFinish}
-        // onFinishFailed={onFinishFailed}
         autoComplete="off"
       >
         <Row justify="space-between">
@@ -399,7 +371,7 @@ export default function ImgsScan() {
               rules={[]}
               style={{ marginBottom: "10px" }}
             >
-              <Input placeholder={t("personal.input_surname_hint")} />
+              <Input placeholder={t("random_default")} />
             </Form.Item>
           </Col>
           <Col span={11}>
@@ -409,7 +381,7 @@ export default function ImgsScan() {
               rules={[]}
               style={{ marginBottom: "10px" }}
             >
-              <Input placeholder={t("personal.input_given_name_hint")} />
+              <Input placeholder={t("random_default")} />
             </Form.Item>
           </Col>
         </Row>
@@ -437,7 +409,7 @@ export default function ImgsScan() {
               rules={[]}
               style={{ marginBottom: "10px" }}
             >
-              <Input placeholder={t("personal.input_title_hint")} />
+              <Input placeholder={t("random_default")} />
             </Form.Item>
           </Col>
         </Row>

@@ -231,14 +231,11 @@ const LoginModal = ({ show, onCancel, setShow }) => {
         navigator("/personal");
         message.success(t("msg.login_success"));
         if (!response.data.user.email) {
-          // message.success(t("msg.bind_email_tip"));
-          // setShowBindEmail(true);
         }
       } else if (response.data.status === "expired") {
         handleOpenModal(null, "wechat");
       }
     } catch (error) {
-      // console.error(error);
     }
   };
 
@@ -260,17 +257,19 @@ const LoginModal = ({ show, onCancel, setShow }) => {
     if (!container) return;
     container.innerHTML = "";
     if (window.WxLogin && show && wxState) {
-      new WxLogin({
+      const redirect = "https://sangerbox.com/api/v2/user/wechat/web/callback";
+      const objInfo = {
         self_redirect: true,
         id: "wxLoginContainer",
         appid: "wx214d2ccc7c0b3d3b",
         scope: "snsapi_login",
-        redirect_uri: "http://sangerbox.com/api/v2/user/wechat/web/callback",
+        redirect_uri: redirect,
         state: wxState,
         style: "",
         href: "",
         onReady: function (isReady) {},
-      });
+      };
+      new WxLogin(objInfo);
     }
   }, [show, wxState]);
 
@@ -573,7 +572,7 @@ const LoginModal = ({ show, onCancel, setShow }) => {
                   <a
                     onClick={() => {
                       handleOpenModal(null, "password");
-                      setShowReset(true)
+                      setShowReset(true);
                     }}
                   >
                     {t("login.forgot_passward")}
@@ -634,10 +633,7 @@ const LoginModal = ({ show, onCancel, setShow }) => {
         <Flex vertical gap="large">
           <HeaderModal />
           <Flex justify="center">
-            <div
-              id="wxLoginContainer"
-              style={{ width: 300, height: 400 }}
-            ></div>
+            <div id="wxLoginContainer"></div>
           </Flex>
           <Flex gap="large">
             <Button

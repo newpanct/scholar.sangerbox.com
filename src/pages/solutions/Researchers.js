@@ -28,16 +28,6 @@ export default function Researchers() {
       children: <p>{t("researchers.back_2")}</p>,
     },
     {
-      key: t("researchers.Q_3"),
-      label: t("researchers.Q_3"),
-      children: <p>{t("researchers.back_3")}</p>,
-    },
-    {
-      key: t("researchers.Q_4"),
-      label: t("researchers.Q_4"),
-      children: <p>{t("researchers.back_4")}</p>,
-    },
-    {
       key: t("researchers.Q_5"),
       label: t("researchers.Q_5"),
       children: <p>{t("researchers.back_5")}</p>,

@@ -143,21 +143,21 @@ export default function ThesisScan() {
 
     // 自动生成姓
     if (!values.last) {
-      newValues.last = "Last-" + randomStr();
+      newValues.last = randomStr() + " Last";
       message.info(t("msg.auto_last_generated", { value: newValues.last }));
       needUpdate = true;
     }
 
     // 自动生成名
     if (!values.first) {
-      newValues.first = "First-" + randomStr();
+      newValues.first = randomStr() + " First";
       message.info(t("msg.auto_first_generated", { value: newValues.first }));
       needUpdate = true;
     }
 
     // 自动生成标题
     if (!values.title) {
-      newValues.title = "Title-" + randomStr(4);
+      newValues.title = randomStr() + " Title";
       message.info(t("msg.auto_title_generated", { value: newValues.title }));
       needUpdate = true;
     }
@@ -310,7 +310,7 @@ export default function ThesisScan() {
               rules={[]}
               style={{ marginBottom: "10px" }}
             >
-              <Input placeholder={t("personal.input_surname_hint")} />
+              <Input placeholder={t("random_default")} />
             </Form.Item>
           </Col>
           <Col span={11}>
@@ -320,7 +320,7 @@ export default function ThesisScan() {
               rules={[]}
               style={{ marginBottom: "10px" }}
             >
-              <Input placeholder={t("personal.input_given_name_hint")} />
+              <Input placeholder={t("random_default")} />
             </Form.Item>
           </Col>
         </Row>
@@ -348,7 +348,7 @@ export default function ThesisScan() {
               rules={[]}
               style={{ marginBottom: "10px" }}
             >
-              <Input placeholder={t("personal.input_title_hint")} />
+              <Input placeholder={t("random_default")} />
             </Form.Item>
           </Col>
         </Row>

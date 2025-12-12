@@ -66,11 +66,9 @@ export default function Home() {
                   alt="imagetwin"
                   preview={false}
                 />
-                {/* <Image width={260} src={sangerbox} alt='sangerbox' preview={false}/> */}
               </Space>
               <Title level={2}>
                 Preserve Image Integrity in Research
-                {/* & {t('sangerbox')} */}
               </Title>
               <Paragraph style={{ fontSize: "16px" }}>
                 {t("imagetwin_sangerbox")}

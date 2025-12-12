@@ -86,7 +86,7 @@ const AppContent = () => {
             <Route path="/" element={<HomePage />} />
 
             {/* Products */}
-            <Route path="/product/iThenticate" element={<IThenticate />} />
+            <Route path="/product/crosscheck" element={<IThenticate />} />
             <Route path="/product/Imagetwin" element={<Imagetwin />} />
 
             {/* Solutions */}

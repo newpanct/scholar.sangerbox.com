@@ -34,15 +34,15 @@ const Header = ({ currentLng, handleLanguageChange }) => {
     menu: {
       items: [
         {
-          key: "iThenticate",
-          label: t("header.product_iThenticate"),
+          key: "crosscheck",
+          label: "CrossCheck",
           align: "center",
           style: { fontSize: "20px" },
-          onClick: () => navigate("/product/iThenticate"),
+          onClick: () => navigate("/product/crosscheck"),
         },
         {
           key: "Imagetwin",
-          label: t("header.product_imagetwin"),
+          label: "imagetwin",
           align: "center",
           style: { fontSize: "20px" },
           onClick: () => navigate("/product/imagetwin"),
@@ -154,14 +154,13 @@ const Header = ({ currentLng, handleLanguageChange }) => {
             {/* Logo区域 */}
             <Col md={4}>
               {/* 响应式列宽 */}
-              <a href="/" className="logo-link" alt="logo">
+              <Link to={"/"}>
                 <img
                   src={logo}
                   alt="sangerbox Logo"
                   style={{ height: "44px" }}
                 />
-                {/* <h1>桑格查重平台</h1> */}
-              </a>
+              </Link>
             </Col>
 
             {/* 导航菜单区域 */}
